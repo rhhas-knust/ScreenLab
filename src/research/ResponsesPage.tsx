@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { answerText, deleteResponse, fileUrl, isFileAnswer, type DashboardItem, type RhField, getRhProject, latestSummary, listFields, listResponses, responsesToCsv, rk, updateRhProject } from '../lib/api/research';
+import { answerText, deleteResponse, fileUrl, isFileAnswer, type DashboardItem, type RhField, type RhResponse, getRhProject, latestSummary, listFields, listResponses, responsesToCsv, rk, updateRhProject } from '../lib/api/research';
 import { scoreResponses } from '../lib/research/formula';
 import { analysed, qualityFlags } from '../lib/research/quality';
 import { computeWeights } from '../lib/research/weights';
@@ -195,6 +195,19 @@ export function ResponsesPage() {
               </div>
             </div>
           ) : (
+          <>
+          <div className="mb-3 flex items-center gap-1" role="group" aria-label="Show responses as">
+            {([['table', 'Table'], ['one', 'One at a time']] as const).map(([k, l]) => (
+              <button key={k} type="button" aria-pressed={(params.get('one') != null) === (k === 'one')} data-testid={`rh-show-${k}`}
+                onClick={() => setParams((p) => { const n = new URLSearchParams(p); if (k === 'one') n.set('one', '1'); else n.delete('one'); return n; }, { replace: true })}
+                className={cx('rounded-full px-3 py-1 text-sm', (params.get('one') != null) === (k === 'one') ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 ring-1 ring-slate-200 hover:bg-ink-50')}>{l}</button>
+            ))}
+          </div>
+          {params.get('one') != null ? (
+            <ResponseReader responses={filtered} fields={fields} num={num} position={Number(params.get('one')) || 1}
+              onMove={(n) => setParams((p) => { const x = new URLSearchParams(p); x.set('one', String(n)); return x; }, { replace: true })}
+              onDelete={(id) => remove(id, num.get(id)!)} />
+          ) : (
           <Card className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
@@ -217,6 +230,8 @@ export function ResponsesPage() {
               </tbody>
             </table>
           </Card>
+          )}
+          </>
           )}
         </>
       )}
@@ -257,6 +272,59 @@ function FilterBar({ fields, filters, onChange, matched, total }: { fields: RhFi
 }
 
 /** Opens an uploaded file or signature through a short-lived private link. */
+/** One response at a time, every question with its answer, with Previous / Next (and ← → keys). */
+function ResponseReader({ responses, fields, num, position, onMove, onDelete }: {
+  responses: RhResponse[]; fields: RhField[]; num: Map<string, number>; position: number; onMove: (n: number) => void; onDelete: (id: string) => void;
+}) {
+  const total = responses.length;
+  const at = Math.min(Math.max(position, 1), Math.max(total, 1));
+  const r = responses[at - 1];
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === 'ArrowRight' && at < total) onMove(at + 1);
+      if (e.key === 'ArrowLeft' && at > 1) onMove(at - 1);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [at, total, onMove]);
+  if (!r) return <EmptyState title="No responses match">Change or clear the filter to see responses.</EmptyState>;
+  return (
+    <Card className="p-4">
+      <div className="space-y-4" data-testid="rh-reader">
+        <div className="flex flex-wrap items-center gap-2">
+          <div>
+            <h2 className="font-semibold text-ink-900">Response #{num.get(r.id)}</h2>
+            <p className="text-xs text-slate-500">Submitted {fmtDate(r.submitted_at)}</p>
+          </div>
+          <span className="flex-1" />
+          <Button size="sm" variant="secondary" disabled={at <= 1} onClick={() => onMove(at - 1)} data-testid="rh-prev">← Previous</Button>
+          <span className="min-w-20 text-center text-sm text-slate-600 tabular-nums" data-testid="rh-position">{at} of {total}</span>
+          <Button size="sm" variant="secondary" disabled={at >= total} onClick={() => onMove(at + 1)} data-testid="rh-next">Next →</Button>
+        </div>
+        <dl className="divide-y divide-slate-100">
+          {fields.map((f, i) => {
+            const v = r.answers[f.id];
+            return (
+              <div key={f.id} className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+                <dt className="text-sm text-slate-600"><span className="text-slate-400">Q{i + 1}.</span> {f.label}</dt>
+                <dd className="text-sm break-words whitespace-pre-wrap text-slate-900">
+                  {isFileAnswer(v) ? <FileLink path={v as unknown as { file: string }} name={answerText(v)} /> : answerText(v) || <span className="text-slate-300">No answer</span>}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+        <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+          <p className="text-xs text-slate-500">Tip: use the ← and → keys to move between responses.</p>
+          <Button size="sm" variant="ghost" className="text-rose-700" onClick={() => onDelete(r.id)}>Delete this response</Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function FileLink({ path, name }: { path: { file: string }; name: string }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);

@@ -721,6 +721,17 @@ try {
   await page.locator('table tbody tr').nth(3).waitFor({ timeout: 8000 }).catch(() => {});
   const rhRows = await page.locator('table tbody tr').count();
   check('ResearchHub: individual responses tab keeps the table', rhRows === 4, `${rhRows} rows`);
+  await page.getByTestId('rh-show-one').click();
+  await page.getByTestId('rh-reader').waitFor();
+  const pos1 = await page.getByTestId('rh-position').textContent();
+  await page.getByTestId('rh-next').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid="rh-position"]')?.textContent === '2 of 4');
+  const pos2 = await page.getByTestId('rh-position').textContent();
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => document.querySelector('[data-testid="rh-position"]')?.textContent === '1 of 4');
+  check('ResearchHub: read responses one at a time with Previous / Next and the arrow keys',
+    pos1 === '1 of 4' && pos2 === '2 of 4' && await page.getByTestId('rh-prev').isDisabled(), `${pos1} → ${pos2}`);
+  await page.getByTestId('rh-show-table').click();
   await page.goto(`${APP}/research/${rhId}/report`);
   await page.getByTestId('rh-report').waitFor();
   const rep = await page.getByTestId('rh-report').textContent();
