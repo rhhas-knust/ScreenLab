@@ -201,6 +201,24 @@ export function mergeForFinal(form: ExtractionForm, a: ExtractionData, b: Extrac
   return { data, conflicts };
 }
 
+/**
+ * The agreed final from any number of completed extractions: every answer the
+ * reviewers gave the same way. Fields where they differ are listed and left out.
+ */
+export function agreedFinal(form: ExtractionForm, datas: ExtractionData[]): { data: ExtractionData; conflicts: string[] } {
+  if (!datas.length) return { data: {}, conflicts: [] };
+  if (datas.length === 1) return mergeForFinal(form, datas[0], null);
+  const conflicts = new Set<string>();
+  let data = datas[0];
+  for (const next of datas.slice(1)) {
+    const m = mergeForFinal(form, data, next);
+    m.conflicts.forEach((k) => conflicts.add(k));
+    data = m.data;
+  }
+  for (const k of conflicts) delete data[k];
+  return { data, conflicts: form.fields.map((f) => f.key).filter((k) => conflicts.has(k)) };
+}
+
 export interface FieldAgreement {
   key: string;
   label: string;

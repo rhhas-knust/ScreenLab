@@ -122,3 +122,15 @@ describe('AI drafts', () => {
     expect(r.filled).toBe(2);
   });
 });
+
+import { agreedFinal } from '../../src/lib/extraction/form';
+describe('agreed final from several reviewers', () => {
+  const form = { fields: [{ key: 'q1', label: 'Q1', type: 'choice' as const, options: ['Yes', 'No'] }, { key: 'n', label: 'N', type: 'text' as const }] };
+  it('one reviewer: their answers as they are', () => {
+    expect(agreedFinal(form, [{ q1: 'Yes', n: 'x' }])).toEqual({ data: { q1: 'Yes', n: 'x' }, conflicts: [] });
+  });
+  it('several reviewers: agreed answers kept, disagreements listed and left out', () => {
+    expect(agreedFinal(form, [{ q1: 'Yes', n: 'A b' }, { q1: 'Yes', n: 'a  B' }])).toEqual({ data: { q1: 'Yes', n: 'A b' }, conflicts: [] });
+    expect(agreedFinal(form, [{ q1: 'Yes', n: 'x' }, { q1: 'No', n: 'x' }, { q1: 'Yes', n: 'x' }])).toEqual({ data: { n: 'x' }, conflicts: ['q1'] });
+  });
+});

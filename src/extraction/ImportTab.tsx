@@ -28,6 +28,7 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
   const [picks, setPicks] = useState<Record<number, string>>({});
   const [target, setTarget] = useState<Target>('complete');
   const [existing, setExisting] = useState<Existing>('fill');
+  const [alsoFinal, setAlsoFinal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<{ saved: number; skipped: number; fields: number } | null>(null);
@@ -99,13 +100,15 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
         const id = targetOf(i)!;
         if (seen.has(id)) continue;
         seen.add(id);
-        const before = (target === 'final' ? finals : mine).get(id);
-        const data: ExtractionData = before
+        // Existing answers are kept (fill) or overwritten (replace), for the reviewer's own and for the final alike.
+        const merge = (before: ExtractionData | undefined): ExtractionData => before
           ? existing === 'fill' ? fillEmpty(fullForm, before, rows[i].data).data : { ...before, ...rows[i].data }
           : rows[i].data;
-        if (target === 'final') await saveFinal(projectId, id, data, kind);
-        // Importing never turns a completed extraction back into a draft.
-        else await saveExtraction(projectId, id, data, mineRows.get(id)?.status === 'complete' ? 'complete' : target, kind);
+        if (target !== 'final') {
+          // Importing never turns a completed extraction back into a draft.
+          await saveExtraction(projectId, id, merge(mine.get(id)), mineRows.get(id)?.status === 'complete' ? 'complete' : target, kind);
+        }
+        if (target === 'final' || (alsoFinal && target === 'complete')) await saveFinal(projectId, id, merge(finals.get(id)), kind);
         saved++;
         setBusy({ done: saved, total: ready.length });
       }
@@ -252,6 +255,12 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
               </Select>
             </label>
           </div>
+          {target === 'complete' && (
+            <label className="flex items-start gap-2 text-sm text-slate-700">
+              <input type="checkbox" className="mt-1" checked={alsoFinal} onChange={(e) => setAlsoFinal(e.target.checked)} data-testid="import-also-final" />
+              <span>Also save these answers as the <strong>agreed final</strong> {M.noun} for each study, so you don’t have to accept them one by one. Tick only if this file is the version your team agreed.</span>
+            </label>
+          )}
           <p className="text-xs text-slate-600">
             {target === 'final'
               ? `Use this only if the file holds the version both reviewers agreed. It does not change either reviewer’s own ${M.noun}.`

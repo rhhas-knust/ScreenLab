@@ -20,7 +20,7 @@ const STACK = 'http://localhost:54321';
 const ART = path.resolve('tests/e2e/.artifacts');
 const FX = path.resolve('tests/fixtures');
 fs.mkdirSync(ART, { recursive: true });
-const EXE = process.env.CHROMIUM ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const EXE = process.env.CHROMIUM ?? (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined);
 const PW = 'Correct-horse-9';
 const EMAIL = `researcher+${Date.now()}@screenlab.test`;
 
@@ -274,8 +274,11 @@ try {
   await page.locator('aside[aria-label="Screening controls"]').getByText('fictional.pdf').waitFor({ timeout: 10000 });
   check('Upload PDF (stored privately, status → available)', sql(`select count(*) from full_text_files where project_id='${projectId}'`) === '1');
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator('aside[aria-label="Screening controls"]').getByRole('button', { name: 'View PDF' }).click()]);
+  // Newer headless Chromium downloads PDFs instead of showing them, leaving the tab blank: accept either.
+  const pdfDl = popup.waitForEvent('download', { timeout: 10000 }).catch(() => null);
   await popup.waitForURL(/storage\/v1\/object\/sign/, { timeout: 10000 }).catch(() => {});
-  check('View PDF opens a signed link', popup.url().includes('/storage/v1/object/sign/'), popup.url().slice(0, 80));
+  const pdfUrl = popup.url().includes('/storage/v1/object/sign/') ? popup.url() : (await pdfDl)?.url() ?? popup.url();
+  check('View PDF opens a signed link', pdfUrl.includes('/storage/v1/object/sign/'), pdfUrl.slice(0, 80));
   await popup.close();
   check('Full-text finder: attach option (untitled record hides title-search links)', await visible(page.getByTestId('ft-finder').getByText('Attach another PDF'))
     && (await page.getByTestId('ft-finder').getByRole('link', { name: /Google Scholar/ }).count()) === 0);
@@ -1402,6 +1405,37 @@ try {
     check('Import: existing answers are kept and only empty fields are filled', got(exSeq) === 'complete|Tier 1|GPT-4o (May 2024)|Wellcome|', got(exSeq));
     check('Import: the new column is added to the extraction form', sql(`select count(*) from project_settings, jsonb_array_elements(settings->'extraction_form'->'fields') f where project_id='${projectId}' and f->>'label'='Funding source'`) === '1');
     await shot(page, '43-import-extractions');
+
+    // Risk of bias imported as the reviewer's own appraisals, then finalised in one go.
+    const robCsv = `Title,Q1,Overall risk of bias\n"${otherTitle.replace(/"/g, '""')}",Yes,High\n`;
+    await page.goto(`${APP}/p/${projectId}/risk-of-bias?tab=import`);
+    await page.getByTestId('import-file').setInputFiles({ name: 'rob.csv', mimeType: 'text/csv', buffer: Buffer.from(robCsv) });
+    await page.getByTestId('import-summary').waitFor();
+    await page.getByTestId('import-go').click();
+    await page.getByTestId('import-done').waitFor();
+    await page.goto(`${APP}/p/${projectId}/risk-of-bias`);
+    await page.getByTestId('bulk-finalise').waitFor();
+    check('Finalise in one go: with two reviewers, a study only one has completed is not finalised by default',
+      await page.getByTestId('bulk-finalise-go').isDisabled(), await page.getByTestId('bulk-finalise').textContent());
+    await page.getByTestId('bulk-finalise-single').check();
+    await page.getByTestId('bulk-finalise-go').click();
+    await page.getByTestId('bulk-finalise-confirm').click();
+    await waitFor(() => sql(`select f.data->>'overall' from extraction_final f join study_references r on r.id=f.reference_id where r.project_id='${projectId}' and r.seq=${other} and f.kind='rob'`) === 'High');
+    check('Finalise in one go: the imported appraisal becomes the agreed final',
+      sql(`select f.data->>'overall' || ':' || (f.data->>'q1') from extraction_final f join study_references r on r.id=f.reference_id where r.project_id='${projectId}' and r.seq=${other} and f.kind='rob'`) === 'High:Yes');
+    await shot(page, '43b-finalise-agreed');
+
+    // Extraction imported with "also save as the agreed final".
+    const exCsv = `Title,Tier,Country / setting\n"${otherTitle.replace(/"/g, '""')}",Tier 2,Ghana\n`;
+    await page.goto(`${APP}/p/${projectId}/extraction?tab=import`);
+    await page.getByTestId('import-file').setInputFiles({ name: 'ex.csv', mimeType: 'text/csv', buffer: Buffer.from(exCsv) });
+    await page.getByTestId('import-summary').waitFor();
+    await page.getByTestId('import-also-final').check();
+    await page.getByTestId('import-go').click();
+    await page.getByTestId('import-done').waitFor();
+    check('Import: "also save as the agreed final" saves the final with the reviewer’s own extraction',
+      sql(`select f.data->>'tier' || ':' || (f.data->>'country') from extraction_final f join study_references r on r.id=f.reference_id where r.project_id='${projectId}' and r.seq=${other} and f.kind='extraction'`) === 'Tier 2:Ghana'
+      && sql(`select e.status from extractions e join study_references r on r.id=e.reference_id where r.project_id='${projectId}' and r.seq=${other} and e.kind='extraction' and e.reviewer_id=(select owner_id from projects where id='${projectId}')`) === 'complete');
   }
 
   // ---------------------------------------------------------------- Browse: facets with counts

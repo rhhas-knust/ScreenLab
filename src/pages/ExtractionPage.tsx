@@ -9,6 +9,7 @@ import { FormEditor } from '../extraction/FormEditor';
 import { AgreementTab } from '../extraction/AgreementTab';
 import { RobPlotTab } from '../extraction/RobPlot';
 import { ImportTab } from '../extraction/ImportTab';
+import { BulkFinalise } from '../extraction/BulkFinalise';
 
 const TABS: { key: 'studies' | 'form' | 'agreement' | 'plot' | 'import'; label: string; only?: ModuleKind }[] = [
   { key: 'studies', label: 'Studies' },
@@ -86,6 +87,7 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
                 <Link className="underline" to={`/p/${projectId}/settings#team`}>Settings → Review team</Link>.
               </p>
             )}
+            <BulkFinalise kind={kind} projectId={projectId} form={form} progress={rows} reviewers={reviewers} onShowDisagreements={() => setFilter('compare')} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label="Your to do" value={count('todo')} />
               <Stat label="Waiting for co-reviewer" value={count('waiting')} tone="muted" />
