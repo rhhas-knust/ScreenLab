@@ -1424,6 +1424,25 @@ try {
     check('Finalise in one go: the imported appraisal becomes the agreed final',
       sql(`select f.data->>'overall' || ':' || (f.data->>'q1') from extraction_final f join study_references r on r.id=f.reference_id where r.project_id='${projectId}' and r.seq=${other} and f.kind='rob'`) === 'High:Yes');
     await shot(page, '43b-finalise-agreed');
+    // Step through the "Final agreed" group from the first study to the last without going back to the list.
+    await page.getByRole('button', { name: 'Final agreed', exact: true }).click();
+    await page.waitForURL(/show=final/);
+    const finalCount = await page.getByTestId('extraction-row').count();
+    await page.getByTestId('extraction-row').first().click();
+    await page.getByTestId('study-position').waitFor();
+    const seen = [await page.getByTestId('extraction-title').textContent()];
+    for (let k = 1; k < finalCount; k++) {
+      await page.getByTestId('study-next').click();
+      await page.waitForFunction((n) => document.querySelector('[data-testid="study-position"]')?.textContent?.includes(`${n} of`), k + 1);
+      seen.push(await page.getByTestId('extraction-title').textContent());
+    }
+    check('Study pages: Next steps through every “Final agreed” study, then stops',
+      new Set(seen).size === finalCount && /Final agreed/.test(await page.getByTestId('study-position').textContent()) && await page.getByTestId('study-next').isDisabled(),
+      `${finalCount} studies: ${await page.getByTestId('study-position').textContent()}`);
+    await page.getByTestId('study-prev').click();
+    await page.waitForFunction((n) => document.querySelector('[data-testid="study-position"]')?.textContent?.includes(`${n} of`), finalCount - 1);
+    check('Study pages: Previous goes back within the group, and the back link returns to the same group',
+      /show=final/.test(await page.getByRole('link', { name: /← Final agreed/ }).getAttribute('href')));
 
     // Extraction imported with "also save as the agreed final".
     const exCsv = `Title,Tier,Country / setting\n"${otherTitle.replace(/"/g, '""')}",Tier 2,Ghana\n`;

@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { getProgress, listTeam, xk, type ProgressRow } from '../lib/api/extraction';
+import { getProgress, listTeam, xk } from '../lib/api/extraction';
 import { MODULES, readForm, studyLabel, type ModuleKind } from '../lib/extraction/form';
 import { useProject, useSettings } from '../lib/hooks';
 import { cx, EmptyState, PageLoader, Stat } from '../components/ui';
@@ -10,6 +9,7 @@ import { AgreementTab } from '../extraction/AgreementTab';
 import { RobPlotTab } from '../extraction/RobPlot';
 import { ImportTab } from '../extraction/ImportTab';
 import { BulkFinalise } from '../extraction/BulkFinalise';
+import { parseFilter, stateOf, type StudyFilter } from '../lib/extraction/studyState';
 
 const TABS: { key: 'studies' | 'form' | 'agreement' | 'plot' | 'import'; label: string; only?: ModuleKind }[] = [
   { key: 'studies', label: 'Studies' },
@@ -22,14 +22,7 @@ const INTRO: Record<ModuleKind, string> = {
   extraction: 'Each reviewer extracts every included study on their own; answers stay hidden from the other reviewer until both are complete. Then you compare, agree the final version, and export the characteristics table.',
   rob: 'Each reviewer appraises every included study on their own with the same checklist; answers stay hidden until both are complete. Then you compare, agree the final judgement, and export the risk-of-bias table and traffic-light plot.',
 };
-type Filter = 'all' | 'todo' | 'compare' | 'final';
-
-function stateOf(r: ProgressRow, reviewers: number): { key: Exclude<Filter, 'all'> | 'waiting'; text: string; cls: string } {
-  if (r.has_final) return { key: 'final', text: 'Final agreed', cls: 'bg-emerald-50 text-emerald-800' };
-  if (r.my_status !== 'complete') return { key: 'todo', text: r.my_status === 'draft' ? 'Your draft' : 'To do', cls: 'bg-slate-100 text-slate-700' };
-  if (r.complete_count >= Math.min(2, Math.max(reviewers, 1))) return { key: 'compare', text: 'Ready to compare', cls: 'bg-amber-50 text-amber-800' };
-  return { key: 'waiting', text: 'Waiting for co-reviewer', cls: 'bg-sky-50 text-sky-800' };
-}
+type Filter = StudyFilter;
 
 export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
   const M = MODULES[kind];
@@ -39,7 +32,9 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
   const [params, setParams] = useSearchParams();
   const progress = useQuery({ queryKey: xk.progress(projectId, kind), queryFn: () => getProgress(projectId, kind) });
   const team = useQuery({ queryKey: xk.team(projectId), queryFn: () => listTeam(projectId) });
-  const [filter, setFilter] = useState<Filter>('all');
+  // The group shown is kept in the link, so a study page can step through it and come back to it.
+  const filter = parseFilter(params.get('show'));
+  const setFilter = (f: Filter) => setParams((p) => { const n = new URLSearchParams(p); if (f === 'all') n.delete('show'); else n.set('show', f); return n; }, { replace: true });
   const form = readForm(settings.data, kind);
   const tabs = TABS.filter((t) => !t.only || t.only === kind);
   const tab = (tabs.find((t) => t.key === params.get('tab'))?.key ?? (form ? 'studies' : 'form'));
@@ -103,7 +98,7 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white" data-testid="extraction-list">
               {shown.map(({ r, s }) => (
                 <li key={r.reference_id}>
-                  <Link to={`/p/${projectId}/${M.path}/${r.reference_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-slate-50" data-testid="extraction-row">
+                  <Link to={`/p/${projectId}/${M.path}/${r.reference_id}${filter !== 'all' ? `?in=${filter}` : ''}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-slate-50" data-testid="extraction-row">
                     <span className="w-14 shrink-0 text-xs text-slate-500">#{r.seq}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-ink-900">{r.title}</span>

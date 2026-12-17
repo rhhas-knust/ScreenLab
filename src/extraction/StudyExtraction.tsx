@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { FILTER_LABEL, neighbours, parseFilter, stateOf } from '../lib/extraction/studyState';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteFinal, getForReference, getProgress, listTeam, saveExtraction, saveFinal, xk, type Extraction,
@@ -131,6 +132,8 @@ export function StudyExtraction({ kind = 'extraction', embedded = false }: { kin
   const [data, setData] = useState<ExtractionData | null>(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<'draft' | 'complete' | null>(null);
+  const [search] = useSearchParams();
+  const group = parseFilter(search.get('in'));
 
   useEffect(() => { setData(null); setDirty(false); }, [refId]);
   useEffect(() => { if (q.data && data === null) setData(q.data.mine?.data ?? {}); }, [q.data, data]);
@@ -147,6 +150,9 @@ export function StudyExtraction({ kind = 'extraction', embedded = false }: { kin
   const rows = progress.data ?? [];
   const idx = rows.findIndex((r) => r.reference_id === refId);
   const nextTodo = rows.slice(idx + 1).concat(rows.slice(0, Math.max(idx, 0))).find((r) => r.my_status !== 'complete' && !r.has_final);
+  const reviewerCount = (team.data ?? []).filter((t) => t.role !== 'viewer').length;
+  const nb = neighbours(rows, refId, (r) => group === 'all' || stateOf(r, reviewerCount).key === group);
+  const go = (r: { reference_id: string } | null) => { if (r) nav(`/p/${projectId}/${M.path}/${r.reference_id}${group !== 'all' ? `?in=${group}` : ''}`); };
 
   const completeOthers = others.filter((o) => o.status === 'complete');
   const iAmComplete = mine?.status === 'complete';
@@ -233,12 +239,20 @@ export function StudyExtraction({ kind = 'extraction', embedded = false }: { kin
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link to={`/p/${projectId}/${M.path}`} className="text-sm text-ink-800 underline">← All included studies</Link>
+      <div className="flex flex-wrap items-center gap-2" data-testid="study-nav">
+        <Link to={`/p/${projectId}/${M.path}${group !== 'all' ? `?show=${group}` : ''}`} className="text-sm text-ink-800 underline">
+          ← {group === 'all' ? 'All included studies' : FILTER_LABEL[group]}
+        </Link>
         <span className="flex-1" />
-        {idx >= 0 && <span className="text-sm text-slate-500">Study {idx + 1} of {rows.length}</span>}
-        {nextTodo && <Button size="sm" variant="secondary" onClick={() => nav(`/p/${projectId}/${M.path}/${nextTodo.reference_id}`)} disabled={dirty}>Next to do →</Button>}
+        <Button size="sm" variant="secondary" disabled={!nb.prev || dirty} onClick={() => go(nb.prev)} data-testid="study-prev">← Previous</Button>
+        <span className="min-w-28 text-center text-sm text-slate-600 tabular-nums" data-testid="study-position">
+          {group !== 'all' && <span className="block text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{FILTER_LABEL[group]}</span>}
+          {nb.position ? `${nb.position} of ${nb.total}` : `${nb.total} in this list`}
+        </span>
+        <Button size="sm" variant="secondary" disabled={!nb.next || dirty} onClick={() => go(nb.next)} data-testid="study-next">Next →</Button>
+        {group !== 'todo' && nextTodo && <Button size="sm" variant="ghost" onClick={() => nav(`/p/${projectId}/${M.path}/${nextTodo.reference_id}`)} disabled={dirty}>Next to do →</Button>}
       </div>
+      {dirty && <p className="-mt-2 text-right text-xs text-amber-800">Save your changes before moving to another study.</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-3 lg:sticky lg:top-4 lg:self-start">
