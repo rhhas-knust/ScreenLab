@@ -8,6 +8,7 @@ import type { Decision, ExclusionReason, Stage } from '../lib/types';
 import { DECISION_META } from './Decision';
 import { Alert, Button, Input, Label, Modal, ProgressBar, Select, cx } from './ui';
 import { useToast } from './Toast';
+import { t, tn, tx } from '../lib/i18n';
 
 export interface SelectedItem {
   id: string;
@@ -51,7 +52,7 @@ export function BulkDecisionBar({
 
   const start = async (c: Choice) => {
     if (outbox.getState().pending.length) {
-      toast('Some changes are still being saved — please wait until the status shows “Saved”, then try again.', { kind: 'error' });
+      toast(t('Some changes are still being saved — please wait until the status shows “Saved”, then try again.'), { kind: 'error' });
       return;
     }
     setChoice(c);
@@ -92,14 +93,14 @@ export function BulkDecisionBar({
       const payload: BulkItem[] = items.map((i) => ({ id: i.id, decision, reason: finalReason }));
       const previous = await recordDecisionsBulk(stage, payload, 'decide', (done, total) => setProgress({ done, total }));
       const m = decision ? DECISION_META[decision] : DECISION_META.unscreened;
-      toast(`${m.icon} ${fmt(previous.length)} record${previous.length === 1 ? '' : 's'} → ${m.label}${finalReason ? ` — ${finalReason}` : ''}`, {
+      toast(`${m.icon} ${tn(previous.length, '{n} record', '{n} records')} → ${t(m.label)}${finalReason ? ` — ${finalReason}` : ''}`, {
         duration: 12000,
         action: {
-          label: 'Undo',
+          label: t('Undo'),
           onClick: () => {
             void recordDecisionsBulk(stage, previous, 'undo')
-              .then(() => { toast(`Undone — ${fmt(previous.length)} records restored`); onDone(); })
-              .catch((e) => toast(`Undo failed: ${friendlyError(e)}`, { kind: 'error' }));
+              .then(() => { toast(tn(previous.length, 'Undone — {n} record restored', 'Undone — {n} records restored')); onDone(); })
+              .catch((e) => toast(`${t('Undo failed:')} ${friendlyError(e)}`, { kind: 'error' }));
           },
         },
       });
@@ -118,24 +119,24 @@ export function BulkDecisionBar({
 
   return (
     <>
-      <div className={cx('flex flex-wrap items-center gap-2 rounded-lg border border-ink-300 bg-ink-50 px-3 py-2 text-sm', compact && 'px-2 py-1.5')} role="region" aria-label="Bulk actions" data-testid="bulk-bar">
+      <div className={cx('flex flex-wrap items-center gap-2 rounded-lg border border-ink-300 bg-ink-50 px-3 py-2 text-sm', compact && 'px-2 py-1.5')} role="region" aria-label={t('Bulk actions')} data-testid="bulk-bar">
         <span className="font-semibold text-ink-900">{fmt(count)} selected</span>
         {extra}
         <span className="mx-1 hidden h-5 w-px bg-ink-200 sm:block" aria-hidden="true" />
         {options.map((c) => (
           <Button key={c} size="sm" variant={c === 'clear' ? 'ghost' : 'secondary'} onClick={() => start(c)} data-testid={`bulk-${c}`}
             className={cx(c === 'include' && 'border-emerald-600 text-emerald-800', c === 'exclude' && 'border-rose-600 text-rose-800', c === 'maybe' && 'border-amber-500 text-amber-900')}>
-            {c !== 'clear' && <span aria-hidden="true">{DECISION_META[c].icon}</span>} {compact && c === 'clear' ? 'Reset' : CHOICE_LABEL[c]}{c === 'exclude' ? '…' : ''}
+            {c !== 'clear' && <span aria-hidden="true">{DECISION_META[c].icon}</span>} {compact && c === 'clear' ? t('Reset') : t(CHOICE_LABEL[c])}{c === 'exclude' ? '…' : ''}
           </Button>
         ))}
-        <Button size="sm" variant="ghost" onClick={onClear}>Clear selection</Button>
+        <Button size="sm" variant="ghost" onClick={onClear}>{t('Clear selection')}</Button>
       </div>
 
       <Modal open={!!choice} onClose={close} dismissable={!progress}
         title={choice ? `${CHOICE_LABEL[choice]} ${fmt(items?.length ?? count)} records` : ''}
         footer={
           <>
-            <Button onClick={close} disabled={!!progress}>Cancel</Button>
+            <Button onClick={close} disabled={!!progress}>{t('Cancel')}</Button>
             <Button variant={choice === 'exclude' ? 'danger' : 'primary'} onClick={apply} loading={!!progress}
               disabled={!items || !items.length || needsReason || (reason === '__custom__' && !custom.trim())} data-testid="bulk-apply">
               Apply to {fmt(items?.length ?? 0)} records
@@ -143,43 +144,45 @@ export function BulkDecisionBar({
           </>
         }>
         <div className="space-y-4 text-sm">
-          {loading && <p role="status">Collecting the selected records…</p>}
+          {loading && <p role="status">{t('Collecting the selected records…')}</p>}
           {error && <Alert>{error}</Alert>}
           {choice === 'exclude' && (
             <div>
-              <Label htmlFor="bulk-reason" hint={stage === 'full_text' ? '(required)' : '(recommended)'}>Exclusion reason</Label>
+              <Label htmlFor="bulk-reason" hint={stage === 'full_text' ? '(required)' : '(recommended)'}>{t('Exclusion reason')}</Label>
               <Select id="bulk-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">{stage === 'full_text' ? 'Choose a reason…' : 'No reason'}</option>
                 {applicable.map((r) => <option key={r.id} value={r.label}>{r.label}</option>)}
-                <option value="__custom__">Other (type a reason)…</option>
+                <option value="__custom__">{t('Other (type a reason)…')}</option>
               </Select>
               {reason === '__custom__' && (
-                <Input className="mt-2" aria-label="Custom exclusion reason" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Type the reason" />
+                <Input className="mt-2" aria-label={t('Custom exclusion reason')} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t('Type the reason')} />
               )}
             </div>
           )}
           {items && (
             <div className="space-y-2">
               <p>
-                <strong>{fmt(items.length)}</strong> record{items.length === 1 ? '' : 's'} will be marked{' '}
-                <strong>{decision ? `${DECISION_META[decision].icon} ${DECISION_META[decision].label}` : '○ Unscreened'}{finalReason ? ` — ${finalReason}` : ''}</strong>{' '}
-                at the {stage === 'full_text' ? 'full-text' : 'title/abstract'} stage.
+                {tx(stage === 'full_text'
+                  ? (items.length === 1 ? '{n} record will be marked {decision} at the full-text stage.' : '{n} records will be marked {decision} at the full-text stage.')
+                  : (items.length === 1 ? '{n} record will be marked {decision} at the title/abstract stage.' : '{n} records will be marked {decision} at the title/abstract stage.'), {
+                  n: <strong>{fmt(items.length)}</strong>,
+                  decision: <strong>{decision ? `${DECISION_META[decision].icon} ${t(DECISION_META[decision].label)}` : `○ ${t('Unscreened')}`}{finalReason ? ` — ${finalReason}` : ''}</strong>,
+                })}
               </p>
-              {changes > 0 && <Alert kind="warning">{fmt(changes)} of them already have a different decision, which will be changed (the previous decision stays in each record’s history).</Alert>}
-              {unchanged > 0 && <p className="text-slate-600">{fmt(unchanged)} already have this decision and will not change.</p>}
+              {changes > 0 && <Alert kind="warning">{t('{n} of them already have a different decision, which will be changed (the previous decision stays in each record’s history).', { n: changes })}</Alert>}
+              {unchanged > 0 && <p className="text-slate-600">{t('{n} already have this decision and will not change.', { n: unchanged })}</p>}
               {items.length > 25 && decision !== null && (
                 <Alert kind="info">
-                  Bulk decisions are recorded as your decision for every record. Make sure you have checked these records (titles and, where
-                  needed, abstracts) — for a systematic review each record should be assessed against your criteria.
+                  {t('Bulk decisions are recorded as your decision for every record. Make sure you have checked these records (titles and, where needed, abstracts) — for a systematic review each record should be assessed against your criteria.')}
                 </Alert>
               )}
-              <p className="text-xs text-slate-500">Each record gets its own entry in the audit history. You can undo the whole batch from the confirmation message.</p>
+              <p className="text-xs text-slate-500">{t('Each record gets its own entry in the audit history. You can undo the whole batch from the confirmation message.')}</p>
             </div>
           )}
           {progress && (
             <div aria-live="polite">
               <p className="tabular-nums">Saving {fmt(progress.done)} / {fmt(progress.total)}…</p>
-              <ProgressBar value={progress.done} max={progress.total} label="Bulk decision progress" />
+              <ProgressBar value={progress.done} max={progress.total} label={t('Bulk decision progress')} />
             </div>
           )}
         </div>

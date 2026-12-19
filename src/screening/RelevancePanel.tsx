@@ -6,6 +6,7 @@ import { qk } from '../lib/hooks';
 import { friendlyError } from '../lib/errors';
 import type { Stage } from '../lib/types';
 import { Button, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** "★★★★☆" with an accessible label. */
 export function Stars({ n, className }: { n: number | null; className?: string }) {
@@ -44,13 +45,13 @@ export function RelevancePanel({ projectId, stage, filters, setFilters, sort, se
 
   return (
     <div className="space-y-1.5 border-b border-slate-200 pb-2" data-testid="relevance-panel">
-      <div className="text-xs font-semibold text-ink-900">Predicted relevance</div>
+      <div className="text-xs font-semibold text-ink-900">{t('Predicted relevance')}</div>
       <p className="text-xs text-slate-600">
         Learns from the included and excluded records at this stage (at least {MIN_EACH} of each) and rates the rest 1–5 stars, so likely includes come first.
         A guide for ordering only: every decision is still yours. Update it as you screen.
       </p>
       <div className="flex flex-wrap items-center gap-1">
-        <Button size="sm" variant="secondary" onClick={() => void run()} loading={busy} data-testid="relevance-run">★ Rate records</Button>
+        <Button size="sm" variant="secondary" onClick={() => void run()} loading={busy} data-testid="relevance-run">{t('★ Rate records')}</Button>
         {[5, 4, 3].map((n) => (
           <button key={n} type="button" aria-pressed={filters.minStars === n} onClick={() => setFilters({ minStars: filters.minStars === n ? 0 : n })}
             className={cx('rounded-full px-2 py-0.5 text-xs', filters.minStars === n ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 ring-1 ring-slate-200 hover:bg-ink-50')}

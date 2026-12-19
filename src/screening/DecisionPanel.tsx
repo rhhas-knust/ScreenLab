@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Decision, ExclusionReason, Stage } from '../lib/types';
 import { DECISION_META } from '../components/Decision';
 import { Button, Input, Kbd, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 export interface PendingChange {
   decision: Decision;
@@ -16,7 +17,7 @@ export function DecisionButtons({
   const options: Decision[] = stage === 'title_abstract' ? ['include', 'exclude', 'maybe'] : ['include', 'exclude'];
   const keys: Record<Decision, string> = { include: 'I', exclude: 'E', maybe: 'M' };
   return (
-    <div className={cx('grid gap-2', options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')} role="group" aria-label="Screening decision">
+    <div className={cx('grid gap-2', options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')} role="group" aria-label={t('Screening decision')}>
       {options.map((d) => {
         const m = DECISION_META[d];
         const active = current === d;
@@ -37,7 +38,7 @@ export function DecisionButtons({
           >
             <span aria-hidden="true" className="text-lg leading-none">{m.icon}</span>
             <span>{d === 'include' ? 'Include' : d === 'exclude' ? 'Exclude' : 'Maybe'}</span>
-            <span className="text-[10px] font-normal opacity-70">key {keys[d]}</span>
+            <span className="text-[10px] font-normal opacity-70">{t('key')}{' '}{keys[d]}</span>
           </button>
         );
       })}
@@ -47,14 +48,14 @@ export function DecisionButtons({
 
 export function ConfirmChangeBar({ from, to, onConfirm, onCancel }: { from: Decision; to: PendingChange; onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div role="alertdialog" aria-label="Confirm decision change" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
+    <div role="alertdialog" aria-label={t('Confirm decision change')} className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
       <p>
-        Change <strong>{DECISION_META[from].icon} {DECISION_META[from].label}</strong> → <strong>{DECISION_META[to.decision].icon} {DECISION_META[to.decision].label}{to.reason ? ` — ${to.reason}` : ''}</strong>?
+        {t('Change')}{' '}<strong>{DECISION_META[from].icon} {t(DECISION_META[from].label)}</strong> → <strong>{DECISION_META[to.decision].icon} {t(DECISION_META[to.decision].label)}{to.reason ? ` — ${to.reason}` : ''}</strong>?
       </p>
-      <p className="mt-1 text-xs">Press the same key again or Enter to confirm, Esc to cancel. The previous decision stays in the audit history.</p>
+      <p className="mt-1 text-xs">{t('Press the same key again or Enter to confirm, Esc to cancel. The previous decision stays in the audit history.')}</p>
       <div className="mt-2 flex gap-2">
-        <Button size="sm" variant="primary" onClick={onConfirm} autoFocus>Confirm change</Button>
-        <Button size="sm" onClick={onCancel}>Cancel</Button>
+        <Button size="sm" variant="primary" onClick={onConfirm} autoFocus>{t('Confirm change')}</Button>
+        <Button size="sm" onClick={onCancel}>{t('Cancel')}</Button>
       </div>
     </div>
   );
@@ -87,10 +88,10 @@ export function ReasonPicker({
     onPick(label);
   };
   return (
-    <div className="rounded-xl border-2 border-rose-300 bg-rose-50/60 p-3" role="dialog" aria-label="Choose an exclusion reason" data-testid="reason-picker">
+    <div className="rounded-xl border-2 border-rose-300 bg-rose-50/60 p-3" role="dialog" aria-label={t('Choose an exclusion reason')} data-testid="reason-picker">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-rose-900">✕ Exclusion reason</h3>
-        <button type="button" className="rounded px-1 text-xs text-slate-600 hover:bg-white" onClick={onCancel}>Cancel (Esc)</button>
+        <h3 className="text-sm font-semibold text-rose-900">{t('✕ Exclusion reason')}</h3>
+        <button type="button" className="rounded px-1 text-xs text-slate-600 hover:bg-white" onClick={onCancel}>{t('Cancel (Esc)')}</button>
       </div>
       <div ref={listRef} className="grid gap-1">
         {applicable.map((r, i) => (
@@ -107,20 +108,20 @@ export function ReasonPicker({
         ))}
       </div>
       <div className="mt-3 border-t border-rose-200 pt-3">
-        <label htmlFor={`custom-reason-${stage}`} className="text-xs font-medium text-slate-700">Other / custom reason</label>
+        <label htmlFor={`custom-reason-${stage}`} className="text-xs font-medium text-slate-700">{t('Other / custom reason')}</label>
         <div className="mt-1 flex gap-1">
-          <Input id={`custom-reason-${stage}`} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Type a reason…"
+          <Input id={`custom-reason-${stage}`} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t('Type a reason…')}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitCustom(); } }} />
-          <Button size="sm" variant="danger" onClick={() => void submitCustom()} disabled={!custom.trim()}>Exclude</Button>
+          <Button size="sm" variant="danger" onClick={() => void submitCustom()} disabled={!custom.trim()}>{t('Exclude')}</Button>
         </div>
         <label className="mt-1 flex items-center gap-1 text-xs text-slate-600">
-          <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} /> Add to this project’s reason list
+          <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />{' '}{t('Add to this project’s reason list')}
         </label>
       </div>
       {stage === 'title_abstract' ? (
-        <button type="button" className="mt-2 text-xs text-slate-600 underline" onClick={() => onPick(null)}>Exclude without a reason</button>
+        <button type="button" className="mt-2 text-xs text-slate-600 underline" onClick={() => onPick(null)}>{t('Exclude without a reason')}</button>
       ) : (
-        <p className="mt-2 text-xs text-slate-600">A reason is required for full-text exclusions.</p>
+        <p className="mt-2 text-xs text-slate-600">{t('A reason is required for full-text exclusions.')}</p>
       )}
     </div>
   );

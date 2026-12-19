@@ -5,6 +5,8 @@ import { friendlyError } from '../lib/errors';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert, Button, Field, Input } from '../components/ui';
 import { Logo } from '../components/Logo';
+import { LanguagePicker } from '../components/LanguagePicker';
+import { t, tx } from '../lib/i18n';
 
 function AuthFrame({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
@@ -15,8 +17,9 @@ function AuthFrame({ title, children, footer }: { title: string; children: React
         {children}
       </main>
       {footer && <div className="mt-4 text-sm text-slate-600">{footer}</div>}
-      <p className="mt-8 max-w-sm text-center text-xs text-slate-500">
-        Your research data belongs to you. Export everything at any time.
+      <div className="mt-6"><LanguagePicker /></div>
+      <p className="mt-4 max-w-sm text-center text-xs text-slate-500">
+        {t('Your research data belongs to you. Export everything at any time.')}
       </p>
     </div>
   );
@@ -43,17 +46,17 @@ export function LoginPage() {
   };
 
   return (
-    <AuthFrame title="Sign in" footer={<>New to ScreenLab? <Link className="font-medium text-ink-800 underline" to="/signup">Create an account</Link></>}>
+    <AuthFrame title={t('Sign in')} footer={<>{t('New to ScreenLab?')} <Link className="font-medium text-ink-800 underline" to="/signup">{t('Create an account')}</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <Field id="email" label="Email">
+        <Field id="email" label={t('Email')}>
           <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field id="password" label="Password">
+        <Field id="password" label={t('Password')}>
           <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Button type="submit" variant="primary" className="w-full" loading={busy}>Sign in</Button>
-        <p className="text-center text-sm"><Link className="text-ink-700 underline" to="/forgot-password">Forgot your password?</Link></p>
+        <Button type="submit" variant="primary" className="w-full" loading={busy}>{t('Sign in')}</Button>
+        <p className="text-center text-sm"><Link className="text-ink-700 underline" to="/forgot-password">{t('Forgot your password?')}</Link></p>
       </form>
     </AuthFrame>
   );
@@ -74,8 +77,8 @@ export function SignupPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError('Please use a password with at least 8 characters.');
-    if (password !== confirm) return setError('The two passwords do not match.');
+    if (password.length < 8) return setError(t('Please use a password with at least 8 characters.'));
+    if (password !== confirm) return setError(t('The two passwords do not match.'));
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
@@ -85,36 +88,36 @@ export function SignupPage() {
     setBusy(false);
     if (error) return setError(friendlyError(error));
     if (data.user && data.user.identities && data.user.identities.length === 0) {
-      return setError('An account with this email already exists. Try signing in instead.');
+      return setError(t('An account with this email already exists. Try signing in instead.'));
     }
     if (!data.session) setDone(true);
   };
 
   if (done) {
     return (
-      <AuthFrame title="Check your email">
+      <AuthFrame title={t('Check your email')}>
         <Alert kind="success">
-          We sent a confirmation link to <strong>{email}</strong>. Open it on this device to activate your account, then sign in.
+          {tx('We sent a confirmation link to {email}. Open it on this device to activate your account, then sign in.', { email: <strong>{email}</strong> })}
         </Alert>
-        <p className="mt-4 text-sm"><Link className="font-medium text-ink-800 underline" to="/login">Back to sign in</Link></p>
+        <p className="mt-4 text-sm"><Link className="font-medium text-ink-800 underline" to="/login">{t('Back to sign in')}</Link></p>
       </AuthFrame>
     );
   }
 
   return (
-    <AuthFrame title="Create your account" footer={<>Already have an account? <Link className="font-medium text-ink-800 underline" to="/login">Sign in</Link></>}>
+    <AuthFrame title={t('Create your account')} footer={<>{t('Already have an account?')} <Link className="font-medium text-ink-800 underline" to="/login">{t('Sign in')}</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <Field id="email" label="Email">
+        <Field id="email" label={t('Email')}>
           <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field id="password" label="Password" hint="(at least 8 characters)">
+        <Field id="password" label={t('Password')} hint={t('(at least 8 characters)')}>
           <Input id="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field id="confirm" label="Confirm password">
+        <Field id="confirm" label={t('Confirm password')}>
           <Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
-        <Button type="submit" variant="primary" className="w-full" loading={busy}>Create account</Button>
+        <Button type="submit" variant="primary" className="w-full" loading={busy}>{t('Create account')}</Button>
       </form>
     </AuthFrame>
   );
@@ -135,16 +138,16 @@ export function ForgotPasswordPage() {
     else setSent(true);
   };
   return (
-    <AuthFrame title="Reset your password" footer={<Link className="font-medium text-ink-800 underline" to="/login">Back to sign in</Link>}>
+    <AuthFrame title={t('Reset your password')} footer={<Link className="font-medium text-ink-800 underline" to="/login">{t('Back to sign in')}</Link>}>
       {sent ? (
-        <Alert kind="success">If an account exists for <strong>{email}</strong>, a password-reset link is on its way. Open it to choose a new password.</Alert>
+        <Alert kind="success">{tx('If an account exists for {email}, a password-reset link is on its way. Open it to choose a new password.', { email: <strong>{email}</strong> })}</Alert>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <Alert>{error}</Alert>}
-          <Field id="email" label="Email">
+          <Field id="email" label={t('Email')}>
             <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
-          <Button type="submit" variant="primary" className="w-full" loading={busy}>Send reset link</Button>
+          <Button type="submit" variant="primary" className="w-full" loading={busy}>{t('Send reset link')}</Button>
         </form>
       )}
     </AuthFrame>
@@ -161,8 +164,8 @@ export function ResetPasswordPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError('Please use a password with at least 8 characters.');
-    if (password !== confirm) return setError('The two passwords do not match.');
+    if (password.length < 8) return setError(t('Please use a password with at least 8 characters.'));
+    if (password !== confirm) return setError(t('The two passwords do not match.'));
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
@@ -171,23 +174,23 @@ export function ResetPasswordPage() {
   };
   if (!loading && !user) {
     return (
-      <AuthFrame title="Reset link expired">
-        <Alert>This password-reset link is invalid or has expired. Please request a new one.</Alert>
-        <p className="mt-4 text-sm"><Link className="font-medium text-ink-800 underline" to="/forgot-password">Request a new link</Link></p>
+      <AuthFrame title={t('Reset link expired')}>
+        <Alert>{t('This password-reset link is invalid or has expired. Please request a new one.')}</Alert>
+        <p className="mt-4 text-sm"><Link className="font-medium text-ink-800 underline" to="/forgot-password">{t('Request a new link')}</Link></p>
       </AuthFrame>
     );
   }
   return (
-    <AuthFrame title="Choose a new password">
+    <AuthFrame title={t('Choose a new password')}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <Field id="password" label="New password" hint="(at least 8 characters)">
+        <Field id="password" label={t('New password')} hint={t('(at least 8 characters)')}>
           <Input id="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field id="confirm" label="Confirm new password">
+        <Field id="confirm" label={t('Confirm new password')}>
           <Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
-        <Button type="submit" variant="primary" className="w-full" loading={busy}>Save new password</Button>
+        <Button type="submit" variant="primary" className="w-full" loading={busy}>{t('Save new password')}</Button>
       </form>
     </AuthFrame>
   );

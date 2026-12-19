@@ -11,6 +11,7 @@ import { qk } from '../lib/hooks';
 import type { Project, ProjectSettings, Reference } from '../lib/types';
 import { Alert, Button, Label, Textarea, cx } from './ui';
 import { useToast } from './Toast';
+import { t, tx } from '../lib/i18n';
 
 /** Highlight style per PICO element (colour plus a letter, so it is never colour-only). */
 export const PICO_MARK: Record<PicoKey, string> = {
@@ -31,8 +32,7 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
   if (!results.length) {
     return (
       <p className="text-xs text-slate-500">
-        Tip: add <Link className="underline" to={`/p/${projectId}/settings#pico`}>PICO keywords</Link> to see at a glance whether each
-        article mentions your population, intervention, comparator, outcomes and study design.
+        {tx('Tip: add {link} to see at a glance whether each article mentions your population, intervention, comparator, outcomes and study design.', { link: <Link className="underline" to={`/p/${projectId}/settings#pico`}>{t('PICO keywords')}</Link> })}
       </p>
     );
   }
@@ -41,8 +41,8 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs" data-testid="pico-check">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="font-semibold text-ink-900">PICO check</span>
-        <Link className="text-slate-500 underline" to={`/p/${projectId}/settings#pico`}>Edit</Link>
+        <span className="font-semibold text-ink-900">{t('PICO check')}</span>
+        <Link className="text-slate-500 underline" to={`/p/${projectId}/settings#pico`}>{t('Edit')}</Link>
       </div>
       <ul className="space-y-1">
         {results.map((r) => (
@@ -52,7 +52,7 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
             </span>
             <span className="min-w-0">
               <span className={PICO_MARK[r.key]}>{r.key}</span> <span className="font-medium">{r.label}:</span>{' '}
-              {r.found.length ? <strong>{r.found.join(', ')}</strong> : <span className="text-slate-500">not found</span>}
+              {r.found.length ? <strong>{r.found.join(', ')}</strong> : <span className="text-slate-500">{t('not found')}</span>}
             </span>
           </li>
         ))}
@@ -62,7 +62,7 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
         {missing.length > 0 && <span className="font-normal text-slate-600"> — not found: {missing.map((m) => m.label).join(', ')}</span>}
       </p>
       <p className="mt-1 text-slate-500">
-        Keyword matches only — an element can be described in other words, so check the abstract. The decision is yours.
+        {t('Keyword matches only — an element can be described in other words, so check the abstract. The decision is yours.')}
       </p>
     </div>
   );
@@ -134,7 +134,7 @@ export function PicoKeywordsEditor({ project, settings }: { project: Project; se
       await logActivity(project.id, 'settings', `Updated PICO keywords (${summary})`, { pico });
       await qc.invalidateQueries({ queryKey: qk.settings(project.id) });
       setText(toText(pico));
-      toast('PICO keywords saved');
+      toast(t('PICO keywords saved'));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     } finally {
@@ -145,28 +145,28 @@ export function PicoKeywordsEditor({ project, settings }: { project: Project; se
   return (
     <div className="space-y-3 text-sm">
       <p className="text-slate-700">
-        List the words an abstract would use for each part of your PICO. While screening, ScreenLab shows a <strong>PICO check</strong>{' '}
-        for every article (which elements it mentions and which are not found), highlights each element in the text, and lets you{' '}
-        <strong>filter</strong> — for example “Population missing” — to review similar records together. It never makes a decision.
+        {tx('List the words an abstract would use for each part of your PICO. While screening, ScreenLab shows a {check} for every article (which elements it mentions and which are not found), highlights each element in the text, and lets you {filter} — for example “Population missing” — to review similar records together. It never makes a decision.', {
+          check: <strong>{t('PICO check')}</strong>,
+          filter: <strong>{t('filter')}</strong>,
+        })}
       </p>
       <p className="text-xs text-slate-500">
-        One per line; add synonyms and spellings (adult*, elderly, older people). * matches any ending. Leave an element empty to ignore it
-        — Comparator is often not mentioned in abstracts.
+        {t('One per line; add synonyms and spellings (adult*, elderly, older people). * matches any ending. Leave an element empty to ignore it — Comparator is often not mentioned in abstracts.')}
       </p>
-      <Button size="sm" onClick={suggestAll}>Suggest from my PICO</Button>
+      <Button size="sm" onClick={suggestAll}>{t('Suggest from my PICO')}</Button>
       {!anyWritten && (
-        <Alert kind="info">Your PICO is empty — fill in Population, Intervention, etc. under Project settings to get suggestions, or type keywords directly.</Alert>
+        <Alert kind="info">{t('Your PICO is empty — fill in Population, Intervention, etc. under Project settings to get suggestions, or type keywords directly.')}</Alert>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         {PICO_KEYS.map((k) => (
           <div key={k}>
-            <Label htmlFor={`pico-${k}`}><span className={PICO_MARK[k]}>{k}</span> {PICO_LABELS[k]} keywords</Label>
+            <Label htmlFor={`pico-${k}`}><span className={PICO_MARK[k]}>{k}</span> {t('{element} keywords', { element: t(PICO_LABELS[k]) })}</Label>
             {written(k) && <p className="mb-1 line-clamp-2 text-xs text-slate-500" title={written(k)}>Your protocol: {written(k)}</p>}
             <Textarea id={`pico-${k}`} rows={4} value={text[k]} onChange={(e) => setText({ ...text, [k]: e.target.value })} placeholder={PLACEHOLDER[k]} />
           </div>
         ))}
       </div>
-      <Button variant="primary" onClick={save} loading={saving}>Save PICO keywords</Button>
+      <Button variant="primary" onClick={save} loading={saving}>{t('Save PICO keywords')}</Button>
     </div>
   );
 }

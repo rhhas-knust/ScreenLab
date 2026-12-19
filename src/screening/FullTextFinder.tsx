@@ -7,6 +7,7 @@ import { friendlyError } from '../lib/errors';
 import type { Reference } from '../lib/types';
 import { Button, Spinner, cx } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t } from '../lib/i18n';
 
 const linkCls = 'inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-ink-900 hover:bg-slate-50';
 
@@ -38,7 +39,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
   const upload = async (f: File | undefined) => {
     if (!f) return;
     if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
-      toast('Only PDF files can be attached.', { kind: 'error' });
+      toast(t('Only PDF files can be attached.'), { kind: 'error' });
       return;
     }
     setUploading(true);
@@ -47,7 +48,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
       await qc.invalidateQueries({ queryKey: ['files', r.id] });
       if (r.full_text_status === 'not_available') onLocalChange({ full_text_status: 'available' });
       setShowPdf(true);
-      toast('PDF attached');
+      toast(t('PDF attached'));
     } catch (e) {
       toast(`Upload failed: ${friendlyError(e)}`, { kind: 'error' });
     } finally {
@@ -60,7 +61,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
 
   return (
     <section
-      aria-label="Find and read the full text"
+      aria-label={t('Find and read the full text')}
       data-testid="ft-finder"
       className={cx('mt-5 rounded-xl border-2 p-3 transition-colors', dragOver ? 'border-dashed border-ink-600 bg-ink-50' : 'border-slate-200 bg-slate-50')}
       onDragOver={(e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setDragOver(true); } }}
@@ -68,39 +69,39 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
       onDrop={(e) => { e.preventDefault(); setDragOver(false); void upload(e.dataTransfer.files?.[0]); }}
     >
       <div className="mb-2 flex items-center gap-2">
-        <h2 className="text-xs font-bold tracking-wide text-slate-500 uppercase">Full text</h2>
-        {uploading && <span className="flex items-center gap-1 text-xs text-slate-600"><Spinner className="h-3.5 w-3.5" /> Uploading…</span>}
+        <h2 className="text-xs font-bold tracking-wide text-slate-500 uppercase">{t('Full text')}</h2>
+        {uploading && <span className="flex items-center gap-1 text-xs text-slate-600"><Spinner className="h-3.5 w-3.5" />{' '}{t('Uploading…')}</span>}
       </div>
 
       {first ? (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-medium text-emerald-800">📄 PDF attached</span>
+          <span className="font-medium text-emerald-800">{t('📄 PDF attached')}</span>
           <Button size="sm" variant="ghost" onClick={() => setShowPdf((s) => !s)}>{showPdf ? 'Hide PDF' : 'Show PDF here'}</Button>
-          {pdfUrl.data && <a className={linkCls} href={pdfUrl.data} target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>}
+          {pdfUrl.data && <a className={linkCls} href={pdfUrl.data} target="_blank" rel="noopener noreferrer">{t('Open in new tab ↗')}</a>}
         </div>
       ) : hasDoi ? (
         <p className="mb-2 text-sm" role="status" data-testid="oa-status">
-          {oa.isLoading ? <span className="text-slate-600">Checking for a free, legal PDF…</span>
-            : oa.data?.pdfUrl || oa.data?.landingUrl ? <span className="font-medium text-emerald-800">✓ Free full text found{oa.data.host ? ` (${oa.data.host})` : ''}</span>
-            : oa.error ? <span className="text-slate-600">Could not check for a free version right now — use the links below.</span>
-            : <span className="text-slate-600">No free version found — try Google Scholar or your university library.</span>}
+          {oa.isLoading ? <span className="text-slate-600">{t('Checking for a free, legal PDF…')}</span>
+            : oa.data?.pdfUrl || oa.data?.landingUrl ? <span className="font-medium text-emerald-800">{t('✓ Free full text found')}{oa.data.host ? ` (${oa.data.host})` : ''}</span>
+            : oa.error ? <span className="text-slate-600">{t('Could not check for a free version right now — use the links below.')}</span>
+            : <span className="text-slate-600">{t('No free version found — try Google Scholar or your university library.')}</span>}
         </p>
       ) : (
-        <p className="mb-2 text-sm text-slate-600">No DOI on this record — search for it with the links below.</p>
+        <p className="mb-2 text-sm text-slate-600">{t('No DOI on this record — search for it with the links below.')}</p>
       )}
 
       <div className="flex flex-wrap gap-1.5">
-        {!first && oa.data?.pdfUrl && <a className={cx(linkCls, 'border-emerald-600 text-emerald-900')} href={oa.data.pdfUrl} target="_blank" rel="noopener noreferrer">Open free PDF ↗</a>}
-        {!first && !oa.data?.pdfUrl && oa.data?.landingUrl && <a className={cx(linkCls, 'border-emerald-600 text-emerald-900')} href={oa.data.landingUrl} target="_blank" rel="noopener noreferrer">Open free version ↗</a>}
-        {publisher && <a className={linkCls} href={publisher} target="_blank" rel="noopener noreferrer">Publisher ↗</a>}
-        {title && <a className={linkCls} href={scholarUrl(title)} target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>}
-        {title && <a className={linkCls} href={europePmcUrl(title)} target="_blank" rel="noopener noreferrer">Europe PMC ↗</a>}
+        {!first && oa.data?.pdfUrl && <a className={cx(linkCls, 'border-emerald-600 text-emerald-900')} href={oa.data.pdfUrl} target="_blank" rel="noopener noreferrer">{t('Open free PDF ↗')}</a>}
+        {!first && !oa.data?.pdfUrl && oa.data?.landingUrl && <a className={cx(linkCls, 'border-emerald-600 text-emerald-900')} href={oa.data.landingUrl} target="_blank" rel="noopener noreferrer">{t('Open free version ↗')}</a>}
+        {publisher && <a className={linkCls} href={publisher} target="_blank" rel="noopener noreferrer">{t('Publisher ↗')}</a>}
+        {title && <a className={linkCls} href={scholarUrl(title)} target="_blank" rel="noopener noreferrer">{t('Google Scholar ↗')}</a>}
+        {title && <a className={linkCls} href={europePmcUrl(title)} target="_blank" rel="noopener noreferrer">{t('Europe PMC ↗')}</a>}
         <label className={cx(linkCls, 'cursor-pointer')}>
           {first ? 'Attach another PDF' : 'Attach PDF'}
           <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       </div>
-      {!first && <p className="mt-2 text-xs text-slate-500">Downloaded the PDF? Drag it onto this box to attach it — it then opens here beside your decision buttons.</p>}
+      {!first && <p className="mt-2 text-xs text-slate-500">{t('Downloaded the PDF? Drag it onto this box to attach it — it then opens here beside your decision buttons.')}</p>}
 
       {first && showPdf && (
         pdfUrl.data

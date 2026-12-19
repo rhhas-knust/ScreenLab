@@ -7,6 +7,7 @@ import type { FullTextStatus, Reference } from '../lib/types';
 import { Button, Input, Select } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { doiUrl, isValidDoi } from '../lib/normalize';
+import { t } from '../lib/i18n';
 
 export function FullTextPanel({ reference, projectId, onLocalChange }: {
   reference: Reference; projectId: string; onLocalChange: (patch: Partial<Reference>) => void;
@@ -31,7 +32,7 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
       await uploadPdf(projectId, reference.id, f);
       await files.refetch();
       if (reference.full_text_status === 'not_available') onLocalChange({ full_text_status: 'available' });
-      toast('PDF uploaded');
+      toast(t('PDF uploaded'));
     } catch (e) {
       toast(`Upload failed: ${friendlyError(e)}`, { kind: 'error' });
     } finally {
@@ -59,32 +60,32 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
 
   return (
     <div className="space-y-2">
-      <div className="text-sm font-semibold text-ink-900">Full text</div>
+      <div className="text-sm font-semibold text-ink-900">{t('Full text')}</div>
       <div>
-        <label htmlFor="ft-status" className="mb-1 block text-xs font-medium text-slate-600">Full-text status</label>
+        <label htmlFor="ft-status" className="mb-1 block text-xs font-medium text-slate-600">{t('Full-text status')}</label>
         <Select id="ft-status" value={reference.full_text_status}
           onChange={(e) => setField({ full_text_status: e.target.value as FullTextStatus })}>
-          <option value="not_available">Not available</option>
-          <option value="available">Available</option>
-          <option value="reviewed">Reviewed</option>
+          <option value="not_available">{t('Not available')}</option>
+          <option value="available">{t('Available')}</option>
+          <option value="reviewed">{t('Reviewed')}</option>
         </Select>
       </div>
       <div className="flex flex-wrap gap-1">
         {openLink && (
           <a href={openLink} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-ink-900 hover:bg-slate-50">
-            Open full text ↗
+            {t('Open full text ↗')}
           </a>
         )}
-        <Button size="sm" onClick={() => fileRef.current?.click()} loading={uploading}>Upload PDF</Button>
-        <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => upload(e.target.files?.[0])} aria-label="Upload PDF" />
+        <Button size="sm" onClick={() => fileRef.current?.click()} loading={uploading}>{t('Upload PDF')}</Button>
+        <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => upload(e.target.files?.[0])} aria-label={t('Upload PDF')} />
         <Button size="sm" variant="ghost" onClick={() => setEditingUrl((x) => !x)}>{reference.full_text_url ? 'Edit link' : 'Add link'}</Button>
       </div>
       {editingUrl && (
         <div className="flex gap-1">
-          <label htmlFor="ft-url" className="sr-only">Full-text URL</label>
-          <Input id="ft-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
-          <Button size="sm" onClick={() => { setField({ full_text_url: url.trim() || null }); setEditingUrl(false); }}>Save</Button>
+          <label htmlFor="ft-url" className="sr-only">{t('Full-text URL')}</label>
+          <Input id="ft-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('https://…')} />
+          <Button size="sm" onClick={() => { setField({ full_text_url: url.trim() || null }); setEditingUrl(false); }}>{t('Save')}</Button>
         </div>
       )}
       {files.data && files.data.length > 0 && (
@@ -93,7 +94,7 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
             <li key={f.id} className="flex items-center gap-2 rounded border border-slate-200 px-2 py-1">
               <span aria-hidden="true">📄</span>
               <span className="min-w-0 flex-1 truncate" title={f.file_name ?? ''}>{f.file_name}</span>
-              <Button size="sm" variant="ghost" onClick={() => view(f.id)}>View PDF</Button>
+              <Button size="sm" variant="ghost" onClick={() => view(f.id)}>{t('View PDF')}</Button>
               <Button size="sm" variant="ghost" aria-label={`Delete ${f.file_name}`} onClick={async () => {
                 if (!window.confirm(`Delete the uploaded PDF "${f.file_name}"?`)) return;
                 try {

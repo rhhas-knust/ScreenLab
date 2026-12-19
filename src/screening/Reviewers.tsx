@@ -5,6 +5,7 @@ import type { TeamMember } from '../lib/api/extraction';
 import type { Decision, Stage } from '../lib/types';
 import { DecisionBadge } from '../components/Decision';
 import { Select, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 // One colour per co-reviewer (by position in the team), so a partner's papers
 // are easy to spot in the list. The signed-in user is always dark.
@@ -58,13 +59,13 @@ export function ReviewedByFilter({ value, onChange, team, me }: {
   const one = others.length === 1 ? nameOf(others[0].email) : null;
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="screen-by" className="shrink-0 text-xs font-medium text-slate-700">Screened by</label>
+      <label htmlFor="screen-by" className="shrink-0 text-xs font-medium text-slate-700">{t('Screened by')}</label>
       <Select id="screen-by" value={value} onChange={(e) => onChange(e.target.value)} className="py-1 text-xs" data-testid="screened-by">
-        <option value="">Anyone</option>
-        <option value="me">Me</option>
+        <option value="">{t('Anyone')}</option>
+        <option value="me">{t('Me')}</option>
         <option value="partner">{one ? one : 'My co-reviewers'}</option>
         <option value="partner_not_me">{one ? `${one}, not yet me` : 'Co-reviewers, not yet me'}</option>
-        <option value="not_me">Not yet by me</option>
+        <option value="not_me">{t('Not yet by me')}</option>
         {others.length > 1 && others.map((t) => <option key={t.user_id} value={t.user_id}>{nameOf(t.email)}</option>)}
       </Select>
     </div>
@@ -97,22 +98,22 @@ export function ReviewerDecisions({ referenceId, stage, team, me, version, dual 
   return (
     <div className="space-y-1 text-sm" data-testid="reviewer-decisions">
       <div className="flex items-center gap-2">
-        <span className="font-semibold text-ink-900">Reviewers</span>
+        <span className="font-semibold text-ink-900">{t('Reviewers')}</span>
         {dual && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">{blind ? 'Independent, blind' : 'Independent'}</span>}
       </div>
       {dual && (
         <p className="text-xs text-slate-700" data-testid="final-status">
-          Final decision:{' '}
-          {hidden ? <span>shown after you record yours</span>
-            : final ? <DecisionBadge decision={final} compact /> : conflict ? <strong className="text-amber-900">conflict, to resolve</strong> : <span>waiting for {rows.length >= 1 ? 'a second reviewer' : 'two reviewers'}</span>}
+          {t('Final decision:')}{' '}
+          {hidden ? <span>{t('shown after you record yours')}</span>
+            : final ? <DecisionBadge decision={final} compact /> : conflict ? <strong className="text-amber-900">{t('conflict, to resolve')}</strong> : <span>{rows.length >= 1 ? t('waiting for a second reviewer') : t('waiting for two reviewers')}</span>}
         </p>
       )}
       {hidden ? (
-        <p className="text-xs text-slate-600" data-testid="blind-note">Blind mode: you see your co-reviewers’ decisions on this paper after you record your own.</p>
+        <p className="text-xs text-slate-600" data-testid="blind-note">{t('Blind mode: you see your co-reviewers’ decisions on this paper after you record your own.')}</p>
       ) : (
         <>
-          {differ && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="conflict-note">Reviewers disagree on this paper.{dual ? ' Talk it through, then change your decision or resolve it below.' : ' Talk it through and agree a final decision.'}</p>}
-          {rows.length === 0 && !q.isLoading && <p className="text-xs text-slate-600">No one has screened this paper yet{stage === 'full_text' ? ' at full text' : ''}.</p>}
+          {differ && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="conflict-note">{t('Reviewers disagree on this paper.')}{dual ? ' Talk it through, then change your decision or resolve it below.' : ' Talk it through and agree a final decision.'}</p>}
+          {rows.length === 0 && !q.isLoading && <p className="text-xs text-slate-600">{t('No one has screened this paper yet')}{stage === 'full_text' ? ' at full text' : ''}.</p>}
           <ul className="space-y-1">
             {rows.map((r) => {
               const w = who(map, r.reviewer_id);
@@ -126,14 +127,14 @@ export function ReviewerDecisions({ referenceId, stage, team, me, version, dual 
             })}
           </ul>
           {rows.length > 0 && waiting.length > 0 && (
-            <p className="text-xs text-slate-500">Not yet screened by {waiting.map((t) => (t.user_id === me ? 'you' : nameOf(t.email))).join(', ')}.</p>
+            <p className="text-xs text-slate-500">{t('Not yet screened by {names}.', { names: waiting.map((m) => (m.user_id === me ? t('you') : nameOf(m.email))).join(', ') })}</p>
           )}
           {dual && conflict && canResolve && onResolve && (
-            <div className="flex flex-wrap gap-1 pt-1" role="group" aria-label="Resolve the conflict">
+            <div className="flex flex-wrap gap-1 pt-1" role="group" aria-label={t('Resolve the conflict')}>
               {choices.map((c) => (
                 <button key={`${c.decision}:${c.exclusion_reason}`} type="button" onClick={() => onResolve(c.decision, c.exclusion_reason)}
                   className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs hover:bg-slate-50" data-testid={`resolve-${c.decision}`}>
-                  Resolve as {c.decision === 'include' ? 'Include' : c.decision === 'exclude' ? `Exclude${c.exclusion_reason ? ` (${c.exclusion_reason})` : ''}` : 'Maybe'}
+                  {t('Resolve as')}{' '}{c.decision === 'include' ? 'Include' : c.decision === 'exclude' ? `Exclude${c.exclusion_reason ? ` (${c.exclusion_reason})` : ''}` : 'Maybe'}
                 </button>
               ))}
             </div>

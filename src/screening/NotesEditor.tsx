@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { outbox } from '../lib/outbox';
 import type { Reference } from '../lib/types';
 import { Button, Textarea } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** Notes auto-save (debounced) through the durable outbox. */
 export function NotesEditor({ reference, projectId, onLocalChange }: { reference: Reference; projectId: string; onLocalChange: (notes: string | null) => void }) {
@@ -40,14 +41,14 @@ export function NotesEditor({ reference, projectId, onLocalChange }: { reference
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <label htmlFor="notes" className="text-sm font-semibold text-ink-900">Notes</label>
+        <label htmlFor="notes" className="text-sm font-semibold text-ink-900">{t('Notes')}</label>
         <span className="text-xs text-slate-500" aria-live="polite">{dirty ? 'Typing…' : value ? 'Saved locally & syncing' : ''}</span>
       </div>
       <Textarea
         id="notes"
         rows={3}
         value={value}
-        placeholder="e.g. Potentially relevant but infection definition is unclear."
+        placeholder={t('e.g. Potentially relevant but infection definition is unclear.')}
         onChange={(e) => {
           setValue(e.target.value);
           setDirty(true);
@@ -57,7 +58,7 @@ export function NotesEditor({ reference, projectId, onLocalChange }: { reference
         onBlur={flush}
       />
       {value && (
-        <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setValue(''); latest.current.value = ''; setTimeout(flush, 0); }}>Delete note</Button>
+        <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setValue(''); latest.current.value = ''; setTimeout(flush, 0); }}>{t('Delete note')}</Button>
       )}
     </div>
   );

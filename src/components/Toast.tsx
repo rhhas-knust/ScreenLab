@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { cx } from './ui';
+import { t } from '../lib/i18n';
 
 export interface ToastOptions {
   kind?: 'success' | 'error' | 'info';
@@ -24,30 +25,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={show}>
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-3 lg:inset-x-auto lg:right-4 lg:bottom-4 lg:items-end lg:px-0">
-        {items.map((t) => (
+        {items.map((item) => (
           <div
-            key={t.id}
-            role={t.kind === 'error' ? 'alert' : 'status'}
+            key={item.id}
+            role={item.kind === 'error' ? 'alert' : 'status'}
             className={cx(
               'pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border-l-4 px-4 py-3 text-sm shadow-lg lg:w-96',
-              t.kind === 'error' ? 'border-rose-400 bg-rose-900 text-white' : 'border-lens-400 bg-ink-950 text-white',
+              item.kind === 'error' ? 'border-rose-400 bg-rose-900 text-white' : 'border-lens-400 bg-ink-950 text-white',
             )}
           >
-            <span aria-hidden="true" className={cx('font-bold', t.kind === 'error' ? 'text-rose-200' : 'text-lens-300')}>{t.kind === 'error' ? '!' : '✓'}</span>
-            <span className="min-w-0 flex-1">{t.message}</span>
-            {t.action && (
+            <span aria-hidden="true" className={cx('font-bold', item.kind === 'error' ? 'text-rose-200' : 'text-lens-300')}>{item.kind === 'error' ? '!' : '✓'}</span>
+            <span className="min-w-0 flex-1">{item.message}</span>
+            {item.action && (
               <button
                 type="button"
                 className="rounded bg-white/15 px-2 py-1 font-semibold text-lens-300 hover:bg-white/25"
                 onClick={() => {
-                  t.action!.onClick();
-                  dismiss(t.id);
+                  item.action!.onClick();
+                  dismiss(item.id);
                 }}
               >
-                {t.action.label}
+                {item.action.label}
               </button>
             )}
-            <button type="button" className="rounded px-1 text-white/70 hover:text-white" onClick={() => dismiss(t.id)} aria-label="Dismiss">✕</button>
+            <button type="button" className="rounded px-1 text-white/70 hover:text-white" onClick={() => dismiss(item.id)} aria-label={t('Dismiss')}>✕</button>
           </div>
         ))}
       </div>

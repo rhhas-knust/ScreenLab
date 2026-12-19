@@ -1,5 +1,6 @@
 import type { Decision } from '../lib/types';
 import { cx } from './ui';
+import { t } from '../lib/i18n';
 
 export const DECISION_META: Record<Decision | 'unscreened', { label: string; icon: string; cls: string; solid: string }> = {
   include: { label: 'Included', icon: '✓', cls: 'bg-emerald-50 text-emerald-800 border-emerald-300', solid: 'bg-emerald-700 hover:bg-emerald-800 text-white' },
@@ -14,7 +15,7 @@ export function DecisionBadge({ decision, reason, compact }: { decision: Decisio
   return (
     <span className={cx('inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium', m.cls)}>
       <span aria-hidden="true" className="font-bold">{m.icon}</span>
-      <span className="truncate">{m.label}{!compact && reason ? ` — ${reason}` : ''}</span>
+      <span className="truncate">{t(m.label)}{!compact && reason ? ` — ${reason}` : ''}</span>
     </span>
   );
 }
@@ -24,10 +25,10 @@ export function DecisionIcon({ decision }: { decision: Decision | null | undefin
   return (
     <span
       className={cx('inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold', m.cls)}
-      title={m.label}
+      title={t(m.label)}
     >
       <span aria-hidden="true">{m.icon}</span>
-      <span className="sr-only">{m.label}</span>
+      <span className="sr-only">{t(m.label)}</span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { Kbd, Modal } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const ROWS: [string, string][] = [
   ['I', 'Include'], ['E', 'Exclude (then 1–9 to pick a reason)'], ['M', 'Maybe (title/abstract only)'],
@@ -8,7 +9,7 @@ const ROWS: [string, string][] = [
 
 export function ShortcutsHelp({ open, onClose, enabled, onToggle }: { open: boolean; onClose: () => void; enabled: boolean; onToggle: (v: boolean) => void }) {
   return (
-    <Modal open={open} onClose={onClose} title="Keyboard shortcuts" size="sm">
+    <Modal open={open} onClose={onClose} title={t('Keyboard shortcuts')} size="sm">
       <table className="w-full text-sm">
         <tbody>
           {ROWS.map(([k, d]) => (
@@ -21,9 +22,9 @@ export function ShortcutsHelp({ open, onClose, enabled, onToggle }: { open: bool
       </table>
       <label className="mt-4 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} />
-        Enable keyboard shortcuts for this project
+        {t('Enable keyboard shortcuts for this project')}
       </label>
-      <p className="mt-2 text-xs text-slate-500">Shortcuts are ignored while you are typing in a text box.</p>
+      <p className="mt-2 text-xs text-slate-500">{t('Shortcuts are ignored while you are typing in a text box.')}</p>
     </Modal>
   );
 }

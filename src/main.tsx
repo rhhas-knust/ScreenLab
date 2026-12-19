@@ -7,6 +7,7 @@ import App from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import { ToastProvider } from './components/Toast';
 import { setupInstall } from './lib/install';
+import { LanguageRoot } from './lib/i18n';
 
 setupInstall();
 
@@ -30,7 +31,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
-            <App />
+            <LanguageRoot><App /></LanguageRoot>
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

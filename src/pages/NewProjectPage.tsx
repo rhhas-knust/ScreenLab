@@ -5,13 +5,14 @@ import { friendlyError } from '../lib/errors';
 import { qk } from '../lib/hooks';
 import { Card } from '../components/ui';
 import { ProjectForm } from '../components/ProjectForm';
+import { t } from '../lib/i18n';
 
 export function NewProjectPage() {
   const nav = useNavigate();
   const qc = useQueryClient();
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
-      <h1 className="mb-4 text-2xl font-semibold text-ink-900">Create a review</h1>
+      <h1 className="mb-4 text-2xl font-semibold text-ink-900">{t('Create a review')}</h1>
       <Card className="p-5">
         <ProjectForm
           submitLabel="Create review"

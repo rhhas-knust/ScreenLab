@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
@@ -15,7 +16,7 @@ export function Logo({ tagline = false }: { tagline?: boolean }) {
       <LogoMark />
       <span className="leading-tight">
         <span className="block text-lg font-bold tracking-tight text-ink-900">Screen<span className="text-lens-700">Lab</span></span>
-        {tagline && <span className="block text-xs text-slate-600">Systematic Review Screening, Simplified.</span>}
+        {tagline && <span className="block text-xs text-slate-600">{t('Systematic Review Screening, Simplified.')}</span>}
       </span>
     </span>
   );

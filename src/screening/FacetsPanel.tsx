@@ -4,6 +4,7 @@ import { facetCounts, type FacetKind, type RefFilters, type RefSort } from '../l
 import { RelevancePanel } from './RelevancePanel';
 import type { Stage } from '../lib/types';
 import { Spinner, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const GROUPS: { kind: FacetKind; label: string }[] = [
   { kind: 'keyword', label: 'Keywords' },
@@ -58,7 +59,7 @@ function Group({ projectId, stage, kind, label, filters, setFilters }: {
             <input type="search" aria-label={`Find in ${label.toLowerCase()}`} placeholder={`Find ${label.toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)}
               className="w-full rounded border border-slate-200 px-2 py-0.5 text-xs" />
           )}
-          {data.isLoading ? <Spinner className="h-4 w-4" label="Loading…" /> : rows.length === 0 ? <p className="text-xs text-slate-500">None recorded.</p> : (
+          {data.isLoading ? <Spinner className="h-4 w-4" label={t('Loading…')} /> : rows.length === 0 ? <p className="text-xs text-slate-500">{t('None recorded.')}</p> : (
             <ul className="space-y-0.5">
               {shown.map((r) => {
                 const on = isOn(kind, r.value, filters);
@@ -90,7 +91,7 @@ export function FacetsPanel({ projectId, stage, filters, setFilters, sort, setSo
   return (
     <div data-testid="facets" className="space-y-2">
       <RelevancePanel projectId={projectId} stage={stage} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} />
-      <p className="mb-1 text-xs text-slate-600">Counts are for all records {stage === 'full_text' ? 'at full text' : 'in this review'}. Click one to filter; click again to clear.</p>
+      <p className="mb-1 text-xs text-slate-600">{t(stage === 'full_text' ? 'Counts are for all records at full text. Click one to filter; click again to clear.' : 'Counts are for all records in this review. Click one to filter; click again to clear.')}</p>
       {GROUPS.map((g) => <Group key={g.kind} projectId={projectId} stage={stage} filters={filters} setFilters={setFilters} {...g} />)}
     </div>
   );

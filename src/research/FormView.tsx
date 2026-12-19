@@ -6,6 +6,7 @@ import { FileInput, SignaturePad, UPLOAD_ACCEPT, type PickedFile } from './Uploa
 import { friendlyError } from '../lib/errors';
 import { fmtDate } from '../lib/hooks';
 import { Alert, Button, Input, Textarea, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const CLOSED_TEXT: Record<string, string> = {
   closed: 'This questionnaire is closed and no longer accepts responses. Thank you for your interest.',
@@ -106,7 +107,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
   const header = (
     <header className="mb-5 rounded-xl border-t-8 border-t-ink-800 bg-white p-5 shadow-sm">
       {langs.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Language">
+        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('Language')}>
           {[{ code: null as string | null, name: form.translations?.base_name || 'Original' }, ...langs].map((l) => (
             <button key={l.code ?? 'base'} type="button" onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
               className={cx('rounded-full border px-3 py-1 text-sm', lang === l.code ? 'border-ink-900 bg-ink-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}>
@@ -119,7 +120,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
       {(form.university || form.department) && <p className="mt-1 text-sm text-slate-500">{[form.department, form.university].filter(Boolean).join(' · ')}</p>}
       {local.description && <p className="mt-3 whitespace-pre-wrap text-slate-700">{local.description}</p>}
       {form.closes_at && !closed && <p className="mt-3 text-xs text-slate-500">Open until {fmtDate(form.closes_at)}</p>}
-      {!closed && consent !== 'pending' && asked.some((x) => x.required) && <p className="mt-3 text-xs text-rose-700">* Required</p>}
+      {!closed && consent !== 'pending' && asked.some((x) => x.required) && <p className="mt-3 text-xs text-rose-700">{t('* Required')}</p>}
     </header>
   );
 
@@ -130,7 +131,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
     body = (
       <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm" role="status">
         <p className="text-3xl" aria-hidden="true">✓</p>
-        <h2 className="mt-2 text-xl font-semibold text-ink-900">Thank you!</h2>
+        <h2 className="mt-2 text-xl font-semibold text-ink-900">{t('Thank you!')}</h2>
         <p className="mt-2 whitespace-pre-wrap text-slate-700">
           {done === 'queued'
             ? 'Your answers are saved on this device. They will be sent automatically when there is an internet connection — keep this page or the app open, or open the link again later.'
@@ -143,34 +144,34 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
             ))}
           </dl>
         )}
-        {done && !form.one_per_device && <Button className="mt-5" onClick={() => { setAnswers({}); setFiles({}); setDone(false); started.current = null; }}>Submit another response</Button>}
+        {done && !form.one_per_device && <Button className="mt-5" onClick={() => { setAnswers({}); setFiles({}); setDone(false); started.current = null; }}>{t('Submit another response')}</Button>}
       </div>
     );
   } else if (needsConsent && consent === 'declined') {
     body = (
       <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm" role="status" data-testid="rh-declined">
-        <h2 className="text-lg font-semibold text-ink-900">You have chosen not to take part</h2>
-        <p className="mt-2 text-slate-700">No answers have been recorded. You can close this page.</p>
-        <Button className="mt-4" variant="ghost" onClick={() => setConsent('pending')}>Go back to the information sheet</Button>
+        <h2 className="text-lg font-semibold text-ink-900">{t('You have chosen not to take part')}</h2>
+        <p className="mt-2 text-slate-700">{t('No answers have been recorded. You can close this page.')}</p>
+        <Button className="mt-4" variant="ghost" onClick={() => setConsent('pending')}>{t('Go back to the information sheet')}</Button>
       </div>
     );
   } else if (needsConsent && consent === 'pending') {
     body = (
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="rh-consent-h" data-testid="rh-consent">
-        <h2 id="rh-consent-h" className="text-lg font-semibold text-ink-900">Information and consent</h2>
+        <h2 id="rh-consent-h" className="text-lg font-semibold text-ink-900">{t('Information and consent')}</h2>
         <div className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-slate-800">{local.consent_text}</div>
-        <p className="text-sm text-slate-700">Taking part is voluntary. By choosing “I agree” you confirm you have read the information above and agree to take part.</p>
+        <p className="text-sm text-slate-700">{t('Taking part is voluntary. By choosing “I agree” you confirm you have read the information above and agree to take part.')}</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => setConsent('agreed')}>I agree, continue</Button>
-          <Button variant="secondary" onClick={() => setConsent('declined')}>I do not agree</Button>
+          <Button variant="primary" onClick={() => setConsent('agreed')}>{t('I agree, continue')}</Button>
+          <Button variant="secondary" onClick={() => setConsent('declined')}>{t('I do not agree')}</Button>
         </div>
       </section>
     );
   } else {
     body = (
       <form onSubmit={submit} noValidate className="space-y-4" ref={() => { if (!started.current) started.current = new Date().toISOString(); }}>
-        {asked.length === 0 && <p className="text-sm text-slate-500">This questionnaire has no questions yet.</p>}
-        {form.randomize_questions && preview && <Alert kind="info">Questions appear in a random order for each respondent. Reload the preview to see another order.</Alert>}
+        {asked.length === 0 && <p className="text-sm text-slate-500">{t('This questionnaire has no questions yet.')}</p>}
+        {form.randomize_questions && preview && <Alert kind="info">{t('Questions appear in a random order for each respondent. Reload the preview to see another order.')}</Alert>}
         {shown.map((f) => f.type === 'calc' ? (
           f.settings?.show_result ? (
             <div key={f.id} className="flex items-center justify-between gap-3 rounded-xl border border-ink-100 bg-ink-50 px-4 py-3" data-testid="rh-score">
@@ -218,7 +219,7 @@ function Question({ f: field, n, value: v, error: err, onChange: set, optionOrde
       <legend className="sr-only">{f.label}</legend>
       <div id={labelId} className="font-medium text-ink-900">
         <span className="text-slate-500 tabular-nums">{n}. </span>{f.label}
-        {f.required && <span className="text-rose-700" aria-label="required"> *</span>}
+        {f.required && <span className="text-rose-700" aria-label={t('required')}> *</span>}
       </div>
       {f.help && <p id={`help-${f.id}`} className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{f.help}</p>}
       <div className="mt-3">
@@ -321,7 +322,7 @@ function RankingInput({ f, v, set, optionLabel }: { f: LocalField; v: string[] |
   };
   return (
     <div data-testid="rh-ranking">
-      <p className="mb-2 text-xs text-slate-600">Use the arrows to put the options in order, most important first.</p>
+      <p className="mb-2 text-xs text-slate-600">{t('Use the arrows to put the options in order, most important first.')}</p>
       <ol className="space-y-1.5">
         {order.map((o, i) => (
           <li key={o} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-sm">
@@ -332,8 +333,8 @@ function RankingInput({ f, v, set, optionLabel }: { f: LocalField; v: string[] |
           </li>
         ))}
       </ol>
-      {!v && <Button className="mt-2" size="sm" variant="secondary" onClick={() => set([...order])}>This order is right</Button>}
-      {v && <p className="mt-2 text-xs text-emerald-700">Order recorded.</p>}
+      {!v && <Button className="mt-2" size="sm" variant="secondary" onClick={() => set([...order])}>{t('This order is right')}</Button>}
+      {v && <p className="mt-2 text-xs text-emerald-700">{t('Order recorded.')}</p>}
     </div>
   );
 }

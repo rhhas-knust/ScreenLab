@@ -41,6 +41,7 @@ import { ReviewedByFilter, ReviewerChips, ReviewerDecisions, people } from './Re
 import { listTeam, xk } from '../lib/api/extraction';
 import { useAuth } from '../auth/AuthProvider';
 import { ShortcutsHelp } from './ShortcutsHelp';
+import { t, tx } from '../lib/i18n';
 
 const PAGE_SIZE = 50;
 
@@ -65,7 +66,7 @@ function reasonOf(r: Partial<Reference>, stage: Stage, mine = false): string | n
 }
 function decisionText(d: Decision | null, reason: string | null) {
   const m = DECISION_META[d ?? 'unscreened'];
-  return `${m.icon} ${m.label}${reason ? ` — ${reason}` : ''}`;
+  return `${m.icon} ${t(m.label)}${reason ? ` — ${reason}` : ''}`;
 }
 
 function readLocal(key: string, fallback: boolean) {
@@ -261,7 +262,7 @@ export function ScreeningPage() {
       return;
     }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      toast('You are offline — your decision is saved on this device. Open the next article when the connection is back.');
+      toast(t('You are offline — your decision is saved on this device. Open the next article when the connection is back.'));
       return;
     }
     setLoading(true);
@@ -355,7 +356,7 @@ export function ScreeningPage() {
       return;
     }
     if (stage === 'full_text' && decision === 'exclude' && !reason) {
-      toast('Please choose an exclusion reason for full-text exclusions.', { kind: 'error' });
+      toast(t('Please choose an exclusion reason for full-text exclusions.'), { kind: 'error' });
       setReasonOpen(true);
       return;
     }
@@ -406,7 +407,7 @@ export function ScreeningPage() {
   const undo = useCallback(() => {
     const entry = undoStack[undoStack.length - 1];
     if (!entry) {
-      toast('Nothing to undo in this session.');
+      toast(t('Nothing to undo in this session.'));
       return;
     }
     outbox.enqueueDecision({
@@ -476,7 +477,7 @@ export function ScreeningPage() {
       qc.invalidateQueries({ queryKey: qk.stats(projectId) });
       qc.invalidateQueries({ queryKey: qk.refs(projectId) });
       if (status === 'duplicate') {
-        toast('Marked as duplicate — removed from screening', { action: { label: 'Undo', onClick: () => { void setDuplicateStatus(r.id, 'none').then((x) => { show(x); qc.invalidateQueries({ queryKey: qk.stats(projectId) }); }); } } });
+        toast(t('Marked as duplicate — removed from screening'), { action: { label: 'Undo', onClick: () => { void setDuplicateStatus(r.id, 'none').then((x) => { show(x); qc.invalidateQueries({ queryKey: qk.stats(projectId) }); }); } } });
         void advance(current);
       } else {
         show(r);
@@ -564,7 +565,7 @@ export function ScreeningPage() {
   const curReason = current ? reasonOf(current, stage, dual) : null;
 
   const stageTabs = settings.stage2_enabled && (
-    <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="tablist" aria-label="Screening stage">
+    <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="tablist" aria-label={t('Screening stage')}>
       {(['title_abstract', 'full_text'] as Stage[]).map((s) => (
         <button key={s} role="tab" aria-selected={stage === s} type="button"
           onClick={() => update({ stage: s === 'title_abstract' ? null : s, ref: null, status: null, reason: null })}
@@ -580,18 +581,18 @@ export function ScreeningPage() {
       <div className="space-y-2 border-b border-slate-200 p-3">
         {stageTabs}
         <div>
-          <label htmlFor="screen-search" className="sr-only">Search articles</label>
-          <Input ref={searchRef} id="screen-search" type="search" placeholder="Search articles…  ( / )" value={searchText}
+          <label htmlFor="screen-search" className="sr-only">{t('Search articles')}</label>
+          <Input ref={searchRef} id="screen-search" type="search" placeholder={t('Search articles…  ( / )')} value={searchText}
             title={'Words are combined with AND. Also: "exact phrase", OR, NOT or -word, and fields such as title:, abstract:, author:, journal:, keyword:, doi:'}
             onChange={(e) => setSearchText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ q: searchText }); }} />
         </div>
         <div className="grid grid-cols-2 gap-1">
           <Button size="sm" className="gap-1.5 whitespace-nowrap" variant={activeFilterCount || filtersOpen ? 'subtle' : 'secondary'} onClick={() => setFiltersOpen((x) => !x)} aria-expanded={filtersOpen}>
-            <IconFilter size={15} />Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}
+            <IconFilter size={15} />{t('Filters')}{activeFilterCount ? ` (${activeFilterCount})` : ''}
           </Button>
           <Button size="sm" className="gap-1.5 whitespace-nowrap" variant={browseOpen ? 'subtle' : 'secondary'} onClick={() => setBrowseOpen((x) => !x)} aria-expanded={browseOpen} data-testid="browse-toggle">
-            <IconCompass size={15} />Browse
+            <IconCompass size={15} />{t('Browse')}
           </Button>
         </div>
         <SortControl sort={sort} setSort={setSort} id="screen-sort" wide />
@@ -616,8 +617,8 @@ export function ScreeningPage() {
           </div>
         )}
         <div className="text-xs text-slate-600">
-          <div className="flex justify-between tabular-nums"><span><strong>{fmt(done)}</strong> / {fmt(total)} screened{dual ? ' by you' : ''}</span><span>{pct(done, total)}</span></div>
-          <div className="mt-1"><ProgressBar value={done} max={total} label="Screening progress" /></div>
+          <div className="flex justify-between tabular-nums"><span>{tx(dual ? '{done} / {total} screened by you' : '{done} / {total} screened', { done: <strong>{fmt(done)}</strong>, total: fmt(total) })}</span><span>{pct(done, total)}</span></div>
+          <div className="mt-1"><ProgressBar value={done} max={total} label={t('Screening progress')} /></div>
           <div className="mt-1 flex items-center justify-between gap-2">
             <span>{listQuery.data ? `${fmt(listQuery.data.count)} match${listQuery.data.count === 1 ? 'es' : ''} current view` : ' '}</span>
             <Button size="sm" variant={selectMode ? 'subtle' : 'ghost'} aria-pressed={selectMode} data-testid="select-mode"
@@ -630,13 +631,13 @@ export function ScreeningPage() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <label className="flex items-center gap-1">
-                <input type="checkbox" aria-label="Select all on this page"
+                <input type="checkbox" aria-label={t('Select all on this page')}
                   checked={listQuery.data.rows.every((r) => sel.has(r.id))}
                   onChange={(e) => sel.setMany(listQuery.data!.rows.map((r) => ({ id: r.id, decision: decisionOf(outbox.overlay(r as Reference), stage, dual) })), e.target.checked)} />
-                Select page
+                {t('Select page')}
               </label>
               {listQuery.data.count > listQuery.data.rows.length && !sel.allMatching && (
-                <button type="button" className="text-ink-800 underline" onClick={sel.selectAllMatching}>Select all {fmt(listQuery.data.count)} matching</button>
+                <button type="button" className="text-ink-800 underline" onClick={sel.selectAllMatching}>{t('Select all {n} matching', { n: listQuery.data.count })}</button>
               )}
             </div>
             {sel.active && (
@@ -658,11 +659,11 @@ export function ScreeningPage() {
         {listQuery.error ? (
           <div className="p-3"><Alert>{friendlyError(listQuery.error)}</Alert></div>
         ) : !listQuery.data ? (
-          <div className="p-4"><Spinner label="Loading list…" /></div>
+          <div className="p-4"><Spinner label={t('Loading list…')} /></div>
         ) : listQuery.data.rows.length === 0 ? (
-          <p className="p-4 text-sm text-slate-600">No articles match. {activeFilterCount || filters.q ? <button className="underline" type="button" onClick={() => { clearFilters(); setSearchText(''); }}>Clear search & filters</button> : null}</p>
+          <p className="p-4 text-sm text-slate-600">{t('No articles match.')}{' '}{activeFilterCount || filters.q ? <button className="underline" type="button" onClick={() => { clearFilters(); setSearchText(''); }}>{t('Clear search & filters')}</button> : null}</p>
         ) : (
-          <ul aria-label="Articles">
+          <ul aria-label={t('Articles')}>
             {listQuery.data.rows.map((row: ReferenceListItem) => {
               const o = outbox.overlay(row as Reference);
               const d = decisionOf(o, stage, dual);
@@ -684,7 +685,7 @@ export function ScreeningPage() {
                       <span className="mt-0.5 block truncate text-xs text-slate-500">
                         {[row.authors?.split(';')[0], row.year, row.database_source].filter(Boolean).join(' · ')}
                         {row.duplicate_status === 'possible' && ' · ⚠ possible duplicate'}
-                        {dual && (stage === 'title_abstract' ? row.title_abstract_conflict : row.full_text_conflict) && <span className="font-medium text-amber-800"> · ⚠ conflict</span>}
+                        {dual && (stage === 'title_abstract' ? row.title_abstract_conflict : row.full_text_conflict) && <span className="font-medium text-amber-800">{' '}{t('· ⚠ conflict')}</span>}
                       </span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
@@ -700,9 +701,9 @@ export function ScreeningPage() {
       </div>
       {listQuery.data && listQuery.data.count > PAGE_SIZE && (
         <div className="flex items-center justify-between border-t border-slate-200 px-3 py-2 text-xs">
-          <Button size="sm" variant="ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← Prev</Button>
-          <span className="tabular-nums">Page {page + 1} / {Math.ceil(listQuery.data.count / PAGE_SIZE)}</span>
-          <Button size="sm" variant="ghost" disabled={(page + 1) * PAGE_SIZE >= listQuery.data.count} onClick={() => setPage((p) => p + 1)}>Next →</Button>
+          <Button size="sm" variant="ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('← Prev')}</Button>
+          <span className="tabular-nums">{t('Page {page} of {pages}', { page: page + 1, pages: Math.ceil(listQuery.data.count / PAGE_SIZE) })}</span>
+          <Button size="sm" variant="ghost" disabled={(page + 1) * PAGE_SIZE >= listQuery.data.count} onClick={() => setPage((p) => p + 1)}>{t('Next →')}</Button>
         </div>
       )}
     </div>
@@ -737,7 +738,7 @@ export function ScreeningPage() {
           </>
         ) : (
           <p className="text-xs text-slate-500" data-testid="aids-tip">
-            Highlight what matters: add <Link className="underline" to={`/p/${projectId}/settings#pico`}>PICO</Link> or <Link className="underline" to={`/p/${projectId}/settings#criteria`}>criteria keywords</Link>.
+            {tx('Highlight what matters: add {pico} or {criteria}.', { pico: <Link className="underline" to={`/p/${projectId}/settings#pico`}>{t('PICO')}</Link>, criteria: <Link className="underline" to={`/p/${projectId}/settings#criteria`}>{t('criteria keywords')}</Link> })}
           </p>
         )}
       </div>
@@ -748,19 +749,19 @@ export function ScreeningPage() {
       <div><FullTextPanel reference={current} projectId={projectId} onLocalChange={applyLocal} /></div>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-semibold text-ink-900">Duplicate</span>
-          {current.duplicate_status === 'possible' && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-900 ring-1 ring-amber-200">possible</span>}
+          <span className="font-semibold text-ink-900">{t('Duplicate')}</span>
+          {current.duplicate_status === 'possible' && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-900 ring-1 ring-amber-200">{t('possible')}</span>}
           <span className="flex-1" />
           {current.duplicate_status === 'duplicate' || current.duplicate_status === 'merged' ? (
-            <Button size="sm" variant="secondary" onClick={() => markDuplicate('none')}>Restore to screening</Button>
+            <Button size="sm" variant="secondary" onClick={() => markDuplicate('none')}>{t('Restore to screening')}</Button>
           ) : (
             <>
-              {current.duplicate_status === 'possible' && <Button size="sm" variant="ghost" onClick={() => markDuplicate('kept')}>Not a duplicate</Button>}
-              <Button size="sm" variant="secondary" onClick={() => markDuplicate('duplicate')}>Mark as duplicate</Button>
+              {current.duplicate_status === 'possible' && <Button size="sm" variant="ghost" onClick={() => markDuplicate('kept')}>{t('Not a duplicate')}</Button>}
+              <Button size="sm" variant="secondary" onClick={() => markDuplicate('duplicate')}>{t('Mark as duplicate')}</Button>
             </>
           )}
         </div>
-        {current.duplicate_status === 'possible' && <p className="text-xs text-amber-900">Flagged as a possible duplicate. <Link className="underline" to={`/p/${projectId}/duplicates`}>Compare on the Duplicates page</Link></p>}
+        {current.duplicate_status === 'possible' && <p className="text-xs text-amber-900">{t('Flagged as a possible duplicate.')}{' '}<Link className="underline" to={`/p/${projectId}/duplicates`}>{t('Compare on the Duplicates page')}</Link></p>}
         <SimilarPanel referenceId={current.id} stage={stage} onOpen={(id) => void openById(id)} />
         <HistoryPanel referenceId={current.id} version={`${historyVersion}`} />
       </div>
@@ -770,14 +771,14 @@ export function ScreeningPage() {
   return (
     <div className="flex h-full min-h-0">
       {/* LEFT: search, filters, list */}
-      {isXl && <aside className="w-80 shrink-0 border-r border-slate-200 bg-white" aria-label="Article list">{listPanel}</aside>}
+      {isXl && <aside className="w-80 shrink-0 border-r border-slate-200 bg-white" aria-label={t('Article list')}>{listPanel}</aside>}
       {!isXl && listOpen && (
-        <div className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-label="Article list">
+        <div className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-label={t('Article list')}>
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setListOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[min(24rem,90vw)] flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-              <span className="font-semibold text-ink-900">Articles</span>
-              <Button size="sm" variant="ghost" onClick={() => setListOpen(false)} aria-label="Close article list">✕</Button>
+              <span className="font-semibold text-ink-900">{t('Articles')}</span>
+              <Button size="sm" variant="ghost" onClick={() => setListOpen(false)} aria-label={t('Close article list')}>✕</Button>
             </div>
             <div className="min-h-0 flex-1">{listPanel}</div>
           </div>
@@ -785,27 +786,27 @@ export function ScreeningPage() {
       )}
 
       {/* CENTRE: article */}
-      <section ref={centerRef} className="min-w-0 flex-1 overflow-y-auto bg-white lg:bg-slate-50" aria-label="Article details">
+      <section ref={centerRef} className="min-w-0 flex-1 overflow-y-auto bg-white lg:bg-slate-50" aria-label={t('Article details')}>
         <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur">
-          {!isXl && <Button size="sm" variant="subtle" onClick={() => setListOpen(true)} aria-label="Show article list, search and filters">☰ List</Button>}
+          {!isXl && <Button size="sm" variant="subtle" onClick={() => setListOpen(true)} aria-label={t('Show article list, search and filters')}>{t('☰ List')}</Button>}
           <span className="truncate text-xs text-slate-600 sm:text-sm">
             <strong className="text-ink-900">{stage === 'title_abstract' ? 'Title / abstract screening' : 'Full-text screening'}</strong>
-            <span className="tabular-nums"> · {fmt(done)} / {fmt(total)} screened{dual ? ' by you' : ''}</span>
+            <span className="tabular-nums"> · {t(dual ? '{done} / {total} screened by you' : '{done} / {total} screened', { done, total })}</span>
             {stage === 'full_text' && total > 0 && (
               <span className="tabular-nums" data-testid="halfway"> · {done >= Math.ceil(total / 2) ? '✓ past halfway' : `${fmt(Math.ceil(total / 2) - done)} to halfway`}</span>
             )}
           </span>
           <div className="ml-auto flex items-center gap-1">
-            <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setCriteriaOpen(true)} aria-keyshortcuts="C" aria-label="Review criteria" title="Review criteria (C)"><IconDoc size={16} /><span className="hidden sm:inline">Criteria</span></Button>
-            <Button size="sm" variant="ghost" onClick={() => setHelpOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">⌨<span className="hidden sm:inline"> Shortcuts</span></Button>
+            <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setCriteriaOpen(true)} aria-keyshortcuts="C" aria-label={t('Review criteria')} title={t('Review criteria (C)')}><IconDoc size={16} /><span className="hidden sm:inline">{t('Criteria')}</span></Button>
+            <Button size="sm" variant="ghost" onClick={() => setHelpOpen(true)} aria-label={t('Keyboard shortcuts')} title={t('Keyboard shortcuts (?)')}>⌨<span className="hidden sm:inline">{' '}{t('Shortcuts')}</span></Button>
           </div>
         </div>
         {loading && !current ? (
-          <PageLoader label="Loading article…" />
+          <PageLoader label={t('Loading article…')} />
         ) : loadError ? (
           <div className="mx-auto max-w-xl p-6">
             <Alert>{loadError}</Alert>
-            <Button className="mt-3" onClick={() => { setLoadError(null); void goNextUnscreened(null); }}>Go to next unscreened article</Button>
+            <Button className="mt-3" onClick={() => { setLoadError(null); void goNextUnscreened(null); }}>{t('Go to next unscreened article')}</Button>
           </div>
         ) : allDone || !current ? (
           <div className="mx-auto max-w-xl p-8 text-center">
@@ -819,13 +820,13 @@ export function ScreeningPage() {
                 : reviewMode ? 'There are no more articles matching the current filters and search.' : `There are no unscreened articles${activeFilterCount || filters.q ? ' matching the current search and filters' : ` at the ${stage === 'title_abstract' ? 'title/abstract' : 'full-text'} stage`}.`}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {total === 0 && stage === 'title_abstract' && <Button variant="primary" onClick={() => nav(`/p/${projectId}/import`)}>Import references</Button>}
-              {(activeFilterCount > 0 || filters.q) && <Button onClick={() => { clearFilters(); setSearchText(''); }}>Clear search & filters</Button>}
+              {total === 0 && stage === 'title_abstract' && <Button variant="primary" onClick={() => nav(`/p/${projectId}/import`)}>{t('Import references')}</Button>}
+              {(activeFilterCount > 0 || filters.q) && <Button onClick={() => { clearFilters(); setSearchText(''); }}>{t('Clear search & filters')}</Button>}
               {stage === 'title_abstract' && settings.stage2_enabled && (stats?.ft_unscreened ?? 0) > 0 && (
-                <Button variant="primary" onClick={() => update({ stage: 'full_text', ref: null })}>Go to full-text screening ({fmt(stats?.ft_unscreened)})</Button>
+                <Button variant="primary" onClick={() => update({ stage: 'full_text', ref: null })}>{t('Go to full-text screening ({n})', { n: stats?.ft_unscreened ?? 0 })}</Button>
               )}
-              {!isXl && <Button onClick={() => setListOpen(true)}>Browse screened articles</Button>}
-              <Button variant="ghost" onClick={() => nav(`/p/${projectId}`)}>Back to dashboard</Button>
+              {!isXl && <Button onClick={() => setListOpen(true)}>{t('Browse screened articles')}</Button>}
+              <Button variant="ghost" onClick={() => nav(`/p/${projectId}`)}>{t('Back to dashboard')}</Button>
             </div>
           </div>
         ) : (
@@ -845,25 +846,25 @@ export function ScreeningPage() {
 
       {/* RIGHT: decision controls */}
       {isLg && (
-      <aside className="flex w-80 shrink-0 flex-col overflow-y-auto border-l border-slate-200 bg-white" aria-label="Screening controls">
+      <aside className="flex w-80 shrink-0 flex-col overflow-y-auto border-l border-slate-200 bg-white" aria-label={t('Screening controls')}>
         {current && !allDone && (
           <div className="space-y-4 p-4">
             <div className="space-y-2">
-              <h2 className="text-xs font-bold tracking-wide text-slate-500 uppercase">Decision</h2>
+              <h2 className="text-xs font-bold tracking-wide text-slate-500 uppercase">{t('Decision')}</h2>
               <DecisionButtons stage={stage} current={curDecision} onDecide={(d) => decide(d)} />
               {confirmBar}
               {reasonPicker}
               <div className="grid grid-cols-3 gap-1">
-                <Button size="sm" onClick={() => void go('prev')} aria-keyshortcuts="P" title="Previous article (P)">← Prev</Button>
-                <Button size="sm" onClick={() => void go('next')} aria-keyshortcuts="N" title="Next article (N)">Next →</Button>
-                <Button size="sm" onClick={undo} disabled={!undoStack.length} aria-keyshortcuts="U" title="Undo last decision (U)">↶ Undo</Button>
+                <Button size="sm" onClick={() => void go('prev')} aria-keyshortcuts="P" title={t('Previous article (P)')}>{t('← Prev')}</Button>
+                <Button size="sm" onClick={() => void go('next')} aria-keyshortcuts="N" title={t('Next article (N)')}>{t('Next →')}</Button>
+                <Button size="sm" onClick={undo} disabled={!undoStack.length} aria-keyshortcuts="U" title={t('Undo last decision (U)')}>{t('↶ Undo')}</Button>
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-600">
                 <input type="checkbox" checked={autoAdvance} onChange={(e) => {
                   setAutoAdvance(e.target.checked);
                   try { localStorage.setItem('screenlab:autoAdvance', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
                 }} />
-                Automatically open the next article after a decision
+                {t('Automatically open the next article after a decision')}
               </label>
             </div>
             <div className="border-t border-slate-200 pt-4">{detailPanels}</div>
@@ -879,15 +880,15 @@ export function ScreeningPage() {
             {(reasonOpen || pendingChange) && <div className="max-h-[55vh] overflow-y-auto">{confirmBar}{reasonPicker}</div>}
             <DecisionButtons stage={stage} current={curDecision} onDecide={(d) => decide(d)} size="md" />
             <div className="grid grid-cols-3 gap-1">
-              <Button size="sm" onClick={() => void go('prev')}>← Prev</Button>
-              <Button size="sm" onClick={undo} disabled={!undoStack.length}>Undo</Button>
-              <Button size="sm" onClick={() => void go('next')}>Next →</Button>
+              <Button size="sm" onClick={() => void go('prev')}>{t('← Prev')}</Button>
+              <Button size="sm" onClick={undo} disabled={!undoStack.length}>{t('Undo')}</Button>
+              <Button size="sm" onClick={() => void go('next')}>{t('Next →')}</Button>
             </div>
           </div>
         </div>
       )}
 
-      <Modal open={criteriaOpen} onClose={() => setCriteriaOpen(false)} title="Review criteria" size="lg">
+      <Modal open={criteriaOpen} onClose={() => setCriteriaOpen(false)} title={t('Review criteria')} size="lg">
         <CriteriaView project={project} terms={criteria} />
       </Modal>
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} enabled={shortcutsEnabled} onToggle={toggleShortcuts} />

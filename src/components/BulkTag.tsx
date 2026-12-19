@@ -6,6 +6,7 @@ import { qk } from '../lib/hooks';
 import type { Tag } from '../lib/types';
 import { Button, Select } from './ui';
 import { useToast } from './Toast';
+import { t } from '../lib/i18n';
 
 /** Add or remove a tag on every selected record. */
 export function BulkTag({ projectId, tags, getIds, onDone }: {
@@ -20,7 +21,7 @@ export function BulkTag({ projectId, tags, getIds, onDone }: {
     try {
       let tag = tags.find((t) => t.id === tagId);
       if (!tag && tagId === '__new') {
-        const name = window.prompt('Name of the new tag')?.trim();
+        const name = window.prompt(t('Name of the new tag'))?.trim();
         if (!name) return;
         tag = await createTag(projectId, name);
         await qc.invalidateQueries({ queryKey: qk.tags(projectId) });
@@ -39,14 +40,14 @@ export function BulkTag({ projectId, tags, getIds, onDone }: {
   };
   return (
     <div className="flex flex-wrap items-center gap-1 text-xs" data-testid="bulk-tag">
-      <label htmlFor="bulk-tag" className="font-medium text-slate-700">Tag</label>
+      <label htmlFor="bulk-tag" className="font-medium text-slate-700">{t('Tag')}</label>
       <Select id="bulk-tag" value={tagId} onChange={(e) => setTagId(e.target.value)} className="max-w-40 py-1 text-xs">
-        <option value="">Choose a tag…</option>
+        <option value="">{t('Choose a tag…')}</option>
         {tags.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        <option value="__new">+ New tag…</option>
+        <option value="__new">{t('+ New tag…')}</option>
       </Select>
-      <Button size="sm" variant="secondary" disabled={!tagId || busy} onClick={() => void apply(true)} data-testid="bulk-tag-add">Add</Button>
-      <Button size="sm" variant="ghost" disabled={!tagId || tagId === '__new' || busy} onClick={() => void apply(false)} data-testid="bulk-tag-remove">Remove</Button>
+      <Button size="sm" variant="secondary" disabled={!tagId || busy} onClick={() => void apply(true)} data-testid="bulk-tag-add">{t('Add')}</Button>
+      <Button size="sm" variant="ghost" disabled={!tagId || tagId === '__new' || busy} onClick={() => void apply(false)} data-testid="bulk-tag-remove">{t('Remove')}</Button>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { similarReferences } from '../lib/api/references';
 import type { Stage } from '../lib/types';
 import { DecisionIcon } from '../components/Decision';
 import { Spinner } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** Records in the project most like this one (shared title and keyword words), with their decisions. */
 export function SimilarPanel({ referenceId, stage, onOpen }: { referenceId: string; stage: Stage; onOpen: (id: string) => void }) {
@@ -12,10 +13,10 @@ export function SimilarPanel({ referenceId, stage, onOpen }: { referenceId: stri
   return (
     <div className="space-y-1 text-sm" data-testid="similar-panel">
       <button type="button" className="flex w-full items-center justify-between font-semibold text-ink-900" aria-expanded={open} onClick={() => setOpen((x) => !x)} data-testid="similar-toggle">
-        Similar records <span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
+        {t('Similar records')}{' '}<span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
       </button>
-      {open && (q.isLoading ? <Spinner className="h-4 w-4" label="Finding similar records…" /> : !q.data?.length ? (
-        <p className="text-xs text-slate-500">No similar records in this project.</p>
+      {open && (q.isLoading ? <Spinner className="h-4 w-4" label={t('Finding similar records…')} /> : !q.data?.length ? (
+        <p className="text-xs text-slate-500">{t('No similar records in this project.')}</p>
       ) : (
         <ul className="space-y-1">
           {q.data.map((r) => (

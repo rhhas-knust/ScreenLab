@@ -7,6 +7,7 @@ import { qk } from '../lib/hooks';
 import { friendlyError } from '../lib/errors';
 import { Logo } from '../components/Logo';
 import { Alert, Button, Card, PageLoader } from '../components/ui';
+import { t, tx } from '../lib/i18n';
 
 /** /invite/:token — join a review from a co-reviewer invitation. */
 export function InvitePage() {
@@ -19,7 +20,7 @@ export function InvitePage() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (!user && token) rememberInvite(token); }, [user, token]);
 
-  if (loading || preview.isLoading) return <PageLoader label="Opening your invitation…" />;
+  if (loading || preview.isLoading) return <PageLoader label={t('Opening your invitation…')} />;
   const inv = preview.data;
   const here = `/invite/${token}`;
 
@@ -45,38 +46,39 @@ export function InvitePage() {
         <div className="space-y-4" data-testid="invite-page">
           {!inv ? (
             <>
-              <h1 className="text-xl font-semibold text-ink-900">Invitation not found</h1>
-              <p className="text-sm text-slate-600">The link may be incomplete or withdrawn. Ask the person who invited you for a new one.</p>
+              <h1 className="text-xl font-semibold text-ink-900">{t('Invitation not found')}</h1>
+              <p className="text-sm text-slate-600">{t('The link may be incomplete or withdrawn. Ask the person who invited you for a new one.')}</p>
             </>
           ) : (
             <>
-              <h1 className="text-xl font-semibold text-ink-900">Join a systematic review</h1>
+              <h1 className="text-xl font-semibold text-ink-900">{t('Join a systematic review')}</h1>
               <p className="text-sm text-slate-700">
-                {inv.invited_by ? <strong>{inv.invited_by}</strong> : 'The project owner'} invited <strong>{inv.email}</strong> to
-                {inv.role === 'viewer' ? ' view ' : ' review with them on '}<strong>“{inv.project_title}”</strong> in ScreenLab.
+                {tx(inv.role === 'viewer' ? '{who} invited {email} to view “{review}” in ScreenLab.' : '{who} invited {email} to review with them on “{review}” in ScreenLab.', {
+                  who: inv.invited_by ? <strong>{inv.invited_by}</strong> : t('The project owner'), email: <strong>{inv.email}</strong>, review: <strong>{inv.project_title}</strong>,
+                })}
               </p>
-              {inv.status === 'expired' && <Alert kind="warning">This invitation has expired. Ask {inv.invited_by ?? 'the project owner'} for a new link.</Alert>}
-              {inv.status === 'revoked' && <Alert kind="warning">This invitation was withdrawn. Ask {inv.invited_by ?? 'the project owner'} for a new link.</Alert>}
+              {inv.status === 'expired' && <Alert kind="warning">{t('This invitation has expired. Ask {who} for a new link.', { who: inv.invited_by ?? t('the project owner') })}</Alert>}
+              {inv.status === 'revoked' && <Alert kind="warning">{t('This invitation was withdrawn. Ask {who} for a new link.', { who: inv.invited_by ?? t('the project owner') })}</Alert>}
               {inv.status === 'accepted' && (
-                <Alert kind="success">This invitation has been accepted. {user && <Link className="underline" to="/projects">Open my projects</Link>}</Alert>
+                <Alert kind="success">{t('This invitation has been accepted.')}{' '}{user && <Link className="underline" to="/projects">{t('Open my projects')}</Link>}</Alert>
               )}
               {inv.status === 'open' && (user ? (
                 <>
                   {user.email?.toLowerCase() !== inv.email.toLowerCase() && (
-                    <Alert kind="warning">You are signed in as {user.email}. This invitation is for {inv.email}: sign out and sign in (or create an account) with that address.</Alert>
+                    <Alert kind="warning">{t('You are signed in as {me}. This invitation is for {email}: sign out and sign in (or create an account) with that address.', { me: user.email ?? '', email: inv.email })}</Alert>
                   )}
                   {error && <Alert>{error}</Alert>}
                   <Button variant="primary" className="w-full" loading={busy} onClick={() => void join()} data-testid="invite-accept"
                     disabled={user.email?.toLowerCase() !== inv.email.toLowerCase()}>
-                    Join the review
+                    {t('Join the review')}
                   </Button>
                 </>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-sm text-slate-600">Sign in, or create a free account, with <strong>{inv.email}</strong> to accept.</p>
+                  <p className="text-sm text-slate-600">{tx('Sign in, or create a free account, with {email} to accept.', { email: <strong>{inv.email}</strong> })}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <Button variant="primary" onClick={() => nav('/signup', { state: { from: here, email: inv.email } })} data-testid="invite-signup">Create account</Button>
-                    <Button variant="secondary" onClick={() => nav('/login', { state: { from: here } })} data-testid="invite-signin">Sign in</Button>
+                    <Button variant="primary" onClick={() => nav('/signup', { state: { from: here, email: inv.email } })} data-testid="invite-signup">{t('Create account')}</Button>
+                    <Button variant="secondary" onClick={() => nav('/login', { state: { from: here } })} data-testid="invite-signin">{t('Sign in')}</Button>
                   </div>
                 </div>
               ))}

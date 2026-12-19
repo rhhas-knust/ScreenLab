@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 import { friendlyError } from '../lib/errors';
 import { Alert, Button, Card, Field, Input } from '../components/ui';
+import { t } from '../lib/i18n';
 
 export function AccountSection() {
   const { user } = useAuth();
@@ -26,17 +27,17 @@ export function AccountSection() {
   };
   return (
     <div className="space-y-4 text-sm">
-      <p>Signed in as <strong>{user?.email}</strong></p>
+      <p>{t('Signed in as')}{' '}<strong>{user?.email}</strong></p>
       <form onSubmit={change} className="flex max-w-md flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <Field id="new-password" label="Change password">
-            <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" />
+          <Field id="new-password" label={t('Change password')}>
+            <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('New password')} />
           </Field>
         </div>
-        <Button type="submit" loading={busy}>Update</Button>
+        <Button type="submit" loading={busy}>{t('Update')}</Button>
       </form>
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
-      <Button onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>Sign out</Button>
+      <Button onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>{t('Sign out')}</Button>
     </div>
   );
 }
@@ -44,7 +45,7 @@ export function AccountSection() {
 export function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="mb-4 text-2xl font-semibold text-ink-900">Account</h1>
+      <h1 className="mb-4 text-2xl font-semibold text-ink-900">{t('Account')}</h1>
       <Card className="p-5"><AccountSection /></Card>
     </div>
   );

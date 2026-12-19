@@ -7,6 +7,7 @@ import type { Reference, Tag } from '../lib/types';
 import { TagChip } from '../components/Decision';
 import { Input } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t } from '../lib/i18n';
 
 export function TagEditor({ reference, tags, projectId, onChange }: {
   reference: Reference; tags: Tag[]; projectId: string; onChange: (tagNames: string[]) => void;
@@ -65,13 +66,13 @@ export function TagEditor({ reference, tags, projectId, onChange }: {
 
   return (
     <div>
-      <div className="mb-1 text-sm font-semibold text-ink-900" id="tags-label">Tags</div>
+      <div className="mb-1 text-sm font-semibold text-ink-900" id="tags-label">{t('Tags')}</div>
       <div className="mb-2 flex min-h-6 flex-wrap gap-1" aria-labelledby="tags-label">
         {[...applied].map((n) => <TagChip key={n} name={n} color={byName.get(n.toLowerCase())?.color} onRemove={() => remove(n)} />)}
-        {applied.size === 0 && <span className="text-xs text-slate-500">No tags</span>}
+        {applied.size === 0 && <span className="text-xs text-slate-500">{t('No tags')}</span>}
       </div>
-      <label htmlFor="tag-input" className="sr-only">Add or create a tag</label>
-      <Input id="tag-input" value={text} disabled={busy} placeholder="Add tag… (Enter to create)" onChange={(e) => setText(e.target.value)}
+      <label htmlFor="tag-input" className="sr-only">{t('Add or create a tag')}</label>
+      <Input id="tag-input" value={text} disabled={busy} placeholder={t('Add tag… (Enter to create)')} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } }} />
       {suggestions.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-1">

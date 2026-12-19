@@ -4,6 +4,7 @@ import { AiError, aiKey, aiSuggestedIds, askAi, latestSuggestion, type AiSuggest
 import { DEFAULT_FILTERS, DEFAULT_SORT, fetchMatchingIds } from '../lib/api/references';
 import type { Decision, Reference, Stage } from '../lib/types';
 import { Button, ProgressBar, Spinner, cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const REC: Record<AiSuggestion['recommendation'], { label: string; cls: string }> = {
   include: { label: '✓ Include', cls: 'border-emerald-600 bg-emerald-50 text-emerald-900' },
@@ -59,10 +60,10 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
   return (
     <div className="rounded-lg border border-violet-300 bg-violet-50/60 p-2.5 text-xs" data-testid="ai-panel">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="font-semibold text-ink-900">✨ AI assistant</span>
-        <label className="ml-auto flex items-center gap-1 text-slate-600" title="Ask the AI automatically when an article opens">
+        <span className="font-semibold text-ink-900">{t('✨ AI assistant')}</span>
+        <label className="ml-auto flex items-center gap-1 text-slate-600" title={t('Ask the AI automatically when an article opens')}>
           <input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); try { localStorage.setItem(AUTO_KEY, e.target.checked ? '1' : '0'); } catch { /* ignore */ } }} />
-          Auto
+          {t('Auto')}
         </label>
       </div>
 
@@ -73,7 +74,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
       ) : s ? (
         <div className="space-y-2" data-testid="ai-suggestion">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-600">AI suggests</span>
+            <span className="text-slate-600">{t('AI suggests')}</span>
             <span className={cx('rounded-full border px-2 py-0.5 font-semibold', REC[s.recommendation].cls)}>{REC[s.recommendation].label}</span>
             {s.exclusion_reason && <span className="font-medium text-rose-900">— {s.exclusion_reason}</span>}
             <span className="text-slate-500">({s.confidence} confidence)</span>
@@ -90,7 +91,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
             </ul>
           )}
           <p className="text-slate-500">
-            Based on {SOURCE[s.source]}{s.stage !== stage && ` (from the ${s.stage === 'full_text' ? 'full-text' : 'title/abstract'} review)`} · check before deciding.
+            {t('Based on')}{' '}{SOURCE[s.source]}{s.stage !== stage && ` (from the ${s.stage === 'full_text' ? 'full-text' : 'title/abstract'} review)`}{' '}{t('· check before deciding.')}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {acceptable && (
@@ -99,20 +100,20 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
                 {decided ? 'Change to' : 'I agree:'} {s.recommendation === 'include' ? 'Include' : `Exclude${s.exclusion_reason ? ` — ${s.exclusion_reason}` : ''}`}
               </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={ask}>Ask again</Button>
+            <Button size="sm" variant="ghost" onClick={ask}>{t('Ask again')}</Button>
           </div>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-slate-700">Get a suggestion with the evidence for each criterion{stage === 'full_text' ? ' — reads the attached or free PDF when available' : ''}.</p>
-          <Button size="sm" variant="secondary" onClick={ask} data-testid="ai-ask">✨ Ask AI</Button>
+          <p className="text-slate-700">{t('Get a suggestion with the evidence for each criterion')}{stage === 'full_text' ? ' — reads the attached or free PDF when available' : ''}.</p>
+          <Button size="sm" variant="secondary" onClick={ask} data-testid="ai-ask">{t('✨ Ask AI')}</Button>
         </div>
       )}
 
       {error && (
         <p className="mt-2 text-rose-800" role="alert">
           {error.message}
-          {error.code === 'not_configured' && <> See README → “AI assistant” for the 2-minute setup.</>}
+          {error.code === 'not_configured' && <>{' '}{t('See README → “AI assistant” for the 2-minute setup.')}</>}
         </p>
       )}
       <BatchPrecheck projectId={projectId} stage={stage} />
@@ -169,16 +170,16 @@ function BatchPrecheck({ projectId, stage }: { projectId: string; stage: Stage }
       {busy ? (
         <div className="space-y-1" aria-live="polite">
           <p className="tabular-nums text-slate-700">Pre-checking {run.done} / {run.total}{run.failed ? ` (${run.failed} failed)` : ''}…</p>
-          <ProgressBar value={run.done} max={Math.max(1, run.total)} label="AI pre-check progress" />
-          <Button size="sm" variant="ghost" onClick={() => { stop.current = true; }}>Stop</Button>
+          <ProgressBar value={run.done} max={Math.max(1, run.total)} label={t('AI pre-check progress')} />
+          <Button size="sm" variant="ghost" onClick={() => { stop.current = true; }}>{t('Stop')}</Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5">
-          <label htmlFor="ai-batch-n" className="text-slate-600">Pre-check next</label>
+          <label htmlFor="ai-batch-n" className="text-slate-600">{t('Pre-check next')}</label>
           <select id="ai-batch-n" value={n} onChange={(e) => setN(Number(e.target.value))} className="rounded border border-slate-300 bg-white px-1 py-0.5">
             {[10, 20, 50, 100, 300].map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
-          <Button size="sm" variant="ghost" onClick={start} data-testid="ai-batch">Run in background</Button>
+          <Button size="sm" variant="ghost" onClick={start} data-testid="ai-batch">{t('Run in background')}</Button>
           {run?.note && <p className="w-full text-slate-600" role="status">{run.note}{run.failed ? ` ${run.failed} could not be checked.` : ''}</p>}
         </div>
       )}

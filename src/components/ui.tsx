@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { t } from '../lib/i18n';
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ');
@@ -166,7 +167,7 @@ export function Modal({
           <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-3">
             <h2 id={titleId} className="text-lg font-semibold text-ink-900">{title}</h2>
             {dismissable && (
-              <button type="button" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close dialog">✕</button>
+              <button type="button" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label={t('Close dialog')}>✕</button>
             )}
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
