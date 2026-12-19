@@ -8,6 +8,7 @@ import { AiUse } from '../methods/AiUse';
 import { ProsperoTab } from '../methods/ProsperoTab';
 import { MethodsDraft } from '../methods/MethodsDraft';
 import { Prisma2020Tab } from '../methods/Prisma2020Tab';
+import { ResultsTab } from '../methods/ResultsTab';
 
 const TABS = [
   { key: 'prisma', label: 'PRISMA diagram' },
@@ -17,6 +18,7 @@ const TABS = [
   { key: 'prospero', label: 'PROSPERO' },
   { key: 'draft', label: 'Draft methods' },
   { key: 'checklist', label: 'PRISMA 2020 checklist' },
+  { key: 'results', label: 'Results pack' },
 ] as const;
 type Tab = (typeof TABS)[number]['key'];
 
@@ -33,7 +35,7 @@ export function MethodsPage() {
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
       <div className="print:hidden">
         <h1 className="text-2xl font-semibold text-ink-900">Methods</h1>
-        <p className="text-sm text-slate-600">Flow diagram, search strategy, protocol decisions, AI use and PROSPERO registration for your methods section.</p>
+        <p className="text-sm text-slate-600">Flow diagram, search strategy, protocol decisions, AI use, PROSPERO registration and the results pack for your write-up.</p>
       </div>
       <div role="tablist" aria-label="Methods sections" className="flex flex-wrap gap-1 border-b border-slate-200 print:hidden">
         {TABS.map((t) => (
@@ -50,6 +52,7 @@ export function MethodsPage() {
       {tab === 'prospero' && <ProsperoTab projectId={projectId} />}
       {tab === 'draft' && <MethodsDraft projectId={projectId} title={title} />}
       {tab === 'checklist' && <Prisma2020Tab projectId={projectId} title={title} />}
+      {tab === 'results' && <ResultsTab projectId={projectId} title={title} />}
     </div>
   );
 }

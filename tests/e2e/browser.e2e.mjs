@@ -1468,6 +1468,20 @@ try {
       && sql(`select e.status from extractions e join study_references r on r.id=e.reference_id where r.project_id='${projectId}' and r.seq=${other} and e.kind='extraction' and e.reviewer_id=(select owner_id from projects where id='${projectId}')`) === 'complete');
   }
 
+  // ---------------------------------------------------------------- Results pack (Word)
+  {
+    await page.goto(`${APP}/p/${projectId}/methods?tab=results`);
+    await page.getByTestId('results-download').waitFor();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('results-download').click()]);
+    const files = unzipSync(fs.readFileSync(await dl.path()));
+    const doc = new TextDecoder().decode(files['word/document.xml']);
+    check('Results pack: Word file with the PRISMA 2020 diagram (as a picture), characteristics, risk of bias and the included studies',
+      /\.docx$/.test(dl.suggestedFilename()) && Object.keys(files).some((f) => /^word\/media\/.+\.png$/.test(f))
+        && /PRISMA 2020 flow diagram/.test(doc) && /Characteristics of the \d+ included stud/.test(doc) && /Risk of bias/.test(doc) && /Studies included in the review/.test(doc),
+      `${dl.suggestedFilename()} ${Object.keys(files).filter((f) => f.startsWith('word/media')).join(',')}`);
+    await shot(page, '43c-results-pack');
+  }
+
   // ---------------------------------------------------------------- Browse: facets with counts
   {
     await page.goto(`${APP}/p/${projectId}/screening`);
