@@ -9,6 +9,8 @@ import { qk, useProject, useReasons, useSettings, useTags } from '../lib/hooks';
 import type { ExclusionReason, ProjectSettings, Tag } from '../lib/types';
 import { Alert, Button, Card, Input, Kbd, Modal, PageLoader, Select } from '../components/ui';
 import { ProjectForm } from '../components/ProjectForm';
+import { BackupsSection } from '../components/BackupsSection';
+import { useAuth } from '../auth/AuthProvider';
 import { ExportPanel } from '../components/ExportPanel';
 import { TagChip } from '../components/Decision';
 import { useToast } from '../components/Toast';
@@ -18,7 +20,7 @@ import { PicoKeywordsEditor } from '../components/Pico';
 
 const SECTIONS = [
   ['account', 'Account'], ['project', 'Project settings'], ['team', 'Review team'], ['pico', 'PICO keywords'], ['criteria', 'Criteria keywords'], ['screening', 'Screening settings'], ['shortcuts', 'Keyboard shortcuts'],
-  ['reasons', 'Exclusion reasons'], ['tags', 'Tags'], ['export', 'Data export & backup'], ['delete', 'Delete project'], ['about', 'About ScreenLab'],
+  ['reasons', 'Exclusion reasons'], ['tags', 'Tags'], ['export', 'Data export & backup'], ['backups', 'Backups'], ['delete', 'Delete project'], ['about', 'About ScreenLab'],
 ] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -122,6 +124,7 @@ function TagsEditor({ projectId, tags }: { projectId: string; tags: Tag[] }) {
 
 export function SettingsPage() {
   const { projectId = '' } = useParams();
+  const { user } = useAuth();
   const nav = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
@@ -232,6 +235,7 @@ export function SettingsPage() {
         <Section id="reasons" title="Exclusion reasons"><ReasonsEditor projectId={projectId} reasons={reasons} /></Section>
         <Section id="tags" title="Tags"><TagsEditor projectId={projectId} tags={tags} /></Section>
         <Section id="export" title="Data export & project backup"><ExportPanel project={project} stage2Enabled={settings.stage2_enabled} /></Section>
+        <Section id="backups" title="Backups"><BackupsSection projectId={projectId} title={project.title} isOwner={user?.id === project.owner_id} /></Section>
         <Section id="delete" title="Delete project">
           <p className="text-sm text-slate-700">This will permanently delete this review project and its screening data: all references, decisions, notes, tags, history and uploaded PDFs. <strong>Download a project backup first</strong> if you might need it.</p>
           <Button variant="danger" className="mt-3" onClick={() => { setConfirmText(''); setDeleteOpen(true); }}>Delete this project…</Button>

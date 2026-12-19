@@ -10,6 +10,7 @@ import { outbox } from '../lib/outbox';
 import { promptInstall, useInstallOption } from '../lib/install';
 import { useToast } from './Toast';
 import { forgetInvite, pendingInvite } from '../lib/api/invites';
+import { autoSnapshotOnce } from '../lib/api/snapshots';
 import {
   IconActivity, IconChart, IconChevronLeft, IconChevronRight, IconClipboard, IconCopy, IconDoc, IconFolder, IconHome, IconLayers,
   IconList, IconLogout, IconMenu, IconScreen, IconSettings, IconShield, IconTable, IconUpload, IconUser, IconX,
@@ -98,6 +99,8 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
     try { localStorage.setItem(COLLAPSE_KEY, next); } catch { /* private mode */ }
   };
   useEffect(() => setDrawer(false), [loc.pathname]);
+  // A daily backup of the review, if one is due (decided by the database).
+  useEffect(() => { if (projectId && user) autoSnapshotOnce(projectId); }, [projectId, user]);
   useEffect(() => {
     const token = user ? pendingInvite() : null;
     // Once only: the invitation page itself carries the token from here on.

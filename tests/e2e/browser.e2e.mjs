@@ -1642,6 +1642,26 @@ try {
     await waitFor(() => sql(`select screening_mode from project_settings where project_id='${projectId}'`) === 'single');
   }
 
+  // ---------------------------------------------------------------- Backups
+  {
+    check('Backups: opening a review made a daily backup automatically', Number(sql(`select count(*) from project_snapshots where project_id='${projectId}' and kind='auto'`)) >= 1);
+    await page.goto(`${APP}/p/${projectId}/settings#backups`);
+    await page.getByTestId('backup-now').click();
+    await waitFor(() => sql(`select count(*) from project_snapshots where project_id='${projectId}' and kind='manual'`) === '1');
+    const victim = sql(`select id || '|' || title_abstract_decision from study_references where project_id='${projectId}' and title_abstract_decision is not null order by seq limit 1`);
+    const [vid, vdec] = victim.split('|');
+    sql(`update study_references set title_abstract_decision='exclude', title_abstract_exclusion_reason='Mistake' where id='${vid}'`);
+    await page.reload();
+    await page.getByTestId('backup-list').waitFor();
+    await page.getByTestId('backup-restore').first().click();
+    await page.getByTestId('backup-restore-confirm').click();
+    await waitFor(() => sql(`select count(*) from project_snapshots where project_id='${projectId}' and kind='before_restore'`) === '1');
+    check('Backups: restoring undoes a mistake and keeps the state before, so it can be undone too',
+      sql(`select title_abstract_decision || ':' || coalesce(title_abstract_exclusion_reason,'-') from study_references where id='${vid}'`).startsWith(`${vdec}:`)
+        && !sql(`select coalesce(title_abstract_exclusion_reason,'') from study_references where id='${vid}'`).includes('Mistake'));
+    await shot(page, '41b-backups');
+  }
+
   // ---------------------------------------------------------------- Delete
   await page.goto(`${APP}/p/${restoredId}/settings#delete`);
   await page.getByRole('button', { name: 'Delete this project…' }).click();
