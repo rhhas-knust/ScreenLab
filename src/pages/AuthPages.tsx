@@ -61,13 +61,15 @@ export function LoginPage() {
 
 export function SignupPage() {
   const { user } = useAuth();
-  const [email, setEmail] = useState('');
+  // Coming from an invitation: return there after sign-up, with its email filled in.
+  const loc = useLocation() as { state?: { from?: string; email?: string } };
+  const [email, setEmail] = useState(loc.state?.email ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (user) return <Navigate to="/projects" replace />;
+  if (user) return <Navigate to={loc.state?.from ?? '/projects'} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -78,7 +80,7 @@ export function SignupPage() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}/projects` },
+      options: { emailRedirectTo: `${window.location.origin}${loc.state?.from ?? '/projects'}` },
     });
     setBusy(false);
     if (error) return setError(friendlyError(error));

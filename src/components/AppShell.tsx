@@ -9,6 +9,7 @@ import { cx } from './ui';
 import { outbox } from '../lib/outbox';
 import { promptInstall, useInstallOption } from '../lib/install';
 import { useToast } from './Toast';
+import { forgetInvite, pendingInvite } from '../lib/api/invites';
 import {
   IconActivity, IconChart, IconChevronLeft, IconChevronRight, IconClipboard, IconCopy, IconDoc, IconFolder, IconHome, IconLayers,
   IconList, IconLogout, IconMenu, IconScreen, IconSettings, IconShield, IconTable, IconUpload, IconUser, IconX,
@@ -97,6 +98,11 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
     try { localStorage.setItem(COLLAPSE_KEY, next); } catch { /* private mode */ }
   };
   useEffect(() => setDrawer(false), [loc.pathname]);
+  useEffect(() => {
+    const token = user ? pendingInvite() : null;
+    // Once only: the invitation page itself carries the token from here on.
+    if (token) { forgetInvite(); nav(`/invite/${token}`, { replace: true }); }
+  }, [user, nav]);
   const installOption = useInstallOption();
   const toast = useToast();
   const install = async () => {

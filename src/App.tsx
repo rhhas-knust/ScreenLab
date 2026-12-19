@@ -1,3 +1,4 @@
+import { InvitePage } from './pages/InvitePage';
 import { useEffect, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useParams, Outlet } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -125,6 +126,7 @@ export default function App() {
       <Route path="/" element={<Navigate to="/projects" replace />} />
       <Route path="/f/:formId" element={<PublicFormPage />} />
       <Route path="/r/:token" element={<SharedResultsPage />} />
+      <Route path="/invite/:token" element={<InvitePage />} />
       <Route path="/research/:formId/report" element={<RequireAuth><ReportPage /></RequireAuth>} />
       <Route path="/p/:projectId/methods/search-strategy" element={<RequireAuth><SearchStrategyPage /></RequireAuth>} />
       <Route path="/p/:projectId/methods/protocol" element={<RequireAuth><ProtocolPage /></RequireAuth>} />

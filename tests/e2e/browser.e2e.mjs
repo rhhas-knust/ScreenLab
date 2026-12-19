@@ -64,6 +64,7 @@ try {
   await page.getByRole('heading', { name: 'Sign in' }).waitFor();
   check('Unauthenticated users are redirected to sign in', page.url().includes('/login'));
   await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByRole('heading', { name: 'Create your account' }).waitFor();
   await page.getByLabel('Email').fill(EMAIL);
   await page.locator('#password').fill('short');
   await page.getByLabel('Confirm password').fill('short');
@@ -1220,12 +1221,43 @@ try {
   // ---------------------------------------------------------------- Team + data extraction
   const exSeq = sql(`update study_references set title_abstract_decision='include', full_text_decision='include' where id=(select id from study_references where project_id='${projectId}' and duplicate_status not in ('duplicate','merged') order by seq limit 1) returning seq`).split('\n')[0].trim();
   await page.goto(`${APP}/p/${projectId}/settings#team`);
+  // Invite someone with no account: they open the link, sign up and join.
+  {
+    const invitee = `invitee+${Date.now()}@screenlab.test`;
+    await page.getByLabel(/Invite a co-reviewer/).fill(invitee);
+    await page.getByTestId('invite-create').click();
+    const url = await page.getByTestId('invite-url').inputValue();
+    check('Invite: the owner gets a personal invitation link', /\/invite\/inv_[0-9a-f]{64}$/.test(url), url);
+    const ctxI = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const pi = await ctxI.newPage();
+    await pi.goto(url);
+    await pi.getByTestId('invite-page').waitFor();
+    check('Invite: the link shows the review and the invited email before signing in', /Machine Learning for Hospital-Acquired/.test(await pi.getByTestId('invite-page').textContent()) && (await pi.getByTestId('invite-page').textContent()).includes(invitee));
+    await pi.getByTestId('invite-signup').click();
+    await pi.getByRole('heading', { name: 'Create your account' }).waitFor();
+    check('Invite: sign-up has the invited email filled in', await pi.getByLabel('Email').inputValue() === invitee);
+    await pi.locator('#password').fill(PW);
+    await pi.getByLabel('Confirm password').fill(PW);
+    await pi.getByRole('button', { name: 'Create account' }).click();
+    await pi.getByTestId('invite-accept').click();
+    await pi.waitForURL(new RegExp(`/p/${projectId}$`));
+    check('Invite: a new person signs up from the link and joins the review',
+      sql(`select m.role from project_members m join auth.users u on u.id=m.user_id where m.project_id='${projectId}' and u.email='${invitee}'`) === 'reviewer');
+    await shot(pi, '33b-invite-joined');
+    await ctxI.close();
+    await page.reload();
+    await page.getByTestId('invite-list').waitFor();
+    check('Invite: the owner sees the invitation as joined', /Joined/.test(await page.getByTestId('invite-list').textContent()));
+    // Keep the team as the later tests expect.
+    sql(`delete from project_members where project_id='${projectId}' and user_id=(select id from auth.users where email='${invitee}')`);
+  }
+  await page.getByText('Add someone who already has a ScreenLab account').click();
   await page.getByLabel(/Add a co-reviewer by email/).fill('nobody@screenlab.test');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  check('Team: adding an email without an account explains what to do', await visible(page.getByText(/Ask them to sign up first/)));
+  check('Team: adding an email without an account points to invitations', await visible(page.getByText(/Use “Invite a co-reviewer” above/)));
   await page.getByLabel(/Add a co-reviewer by email/).fill('e2e-b@screenlab.test');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await page.getByTestId('team-member').nth(1).waitFor();
+  await page.getByTestId('team').getByText('e2e-b@screenlab.test').waitFor();
   check('Team: owner adds a co-reviewer by email', /e2e-b@screenlab\.test/.test(await page.getByTestId('team').textContent()));
   await page.goto(`${APP}/p/${projectId}/extraction`);
   await page.getByTestId('preset-llm-equity').click();
