@@ -127,7 +127,7 @@ export function ResponsesPage() {
           <div role="tablist" aria-label="Responses view" className="flex gap-1 border-b border-slate-200">
             {([['summary', 'Summary'], ['dashboard', 'Dashboard'], ['studio', 'Chart studio'], ['regression', 'Regression'], ['crosstab', 'Cross-tab'], ['coding', 'Code open answers'], ['clean', 'Clean & weight'], ['table', 'Individual responses'], ['connect', 'Connect']] as const).map(([k, label]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams(k === 'summary' ? {} : { view: k }, { replace: true })}
-                className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-ink-700 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
+                className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
                 {label}
               </button>
             ))}

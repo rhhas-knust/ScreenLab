@@ -42,7 +42,7 @@ export function BarList({ title, rows, empty = 'No data yet.' }: { title: string
               onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <span className="truncate text-slate-800" title={r.label}>{r.label}</span>
               <span className="h-3 rounded-r bg-slate-100" aria-hidden="true">
-                <span className="block h-3 rounded-r-[4px] bg-ink-600" style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
+                <span className="block h-3 rounded-r-[4px] bg-ink-700" style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
               </span>
               <span className="text-right tabular-nums text-slate-700">{fmt(r.value)}</span>
               {hover === i && (

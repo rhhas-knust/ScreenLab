@@ -717,36 +717,53 @@ export function ScreeningPage() {
       onConfirm={() => decide(pendingChange.decision, pendingChange.reason ?? null, true)} onCancel={() => setPendingChange(null)} />
   );
 
+  const aidsReady = hasPico(criteria) || hasTerms(criteria);
   const detailPanels = current && (
-    <div className="space-y-5">
+    <div className="divide-y divide-slate-200 [&>*]:py-4 [&>*:first-child]:pt-0">
       {(hasTeam || dual) && (
-        <ReviewerDecisions referenceId={current.id} stage={stage} team={team} me={me} version={`${historyVersion}:${curDecision}:${curReason}`}
-          dual={dual} blind={settings?.blind ?? true} final={decisionOf(current, stage)}
-          conflict={!!(stage === 'title_abstract' ? current.title_abstract_conflict : current.full_text_conflict)}
-          canResolve={team.find((t) => t.user_id === me)?.role !== 'viewer'} onResolve={resolve} />
+        <div>
+          <ReviewerDecisions referenceId={current.id} stage={stage} team={team} me={me} version={`${historyVersion}:${curDecision}:${curReason}`}
+            dual={dual} blind={settings?.blind ?? true} final={decisionOf(current, stage)}
+            conflict={!!(stage === 'title_abstract' ? current.title_abstract_conflict : current.full_text_conflict)}
+            canResolve={team.find((t) => t.user_id === me)?.role !== 'viewer'} onResolve={resolve} />
+        </div>
       )}
-      <AiPanel reference={current} stage={stage} projectId={projectId} onAccept={(d, r) => decide(d, r)} />
-      <PicoCheck reference={current} terms={criteria} projectId={projectId} />
-      <KeywordCheck reference={current} terms={criteria} projectId={projectId} />
-      <NotesEditor reference={current} projectId={projectId} onLocalChange={(notes) => applyLocal({ notes })} />
-      <TagEditor reference={current} tags={tags} projectId={projectId} onChange={(tag_names) => applyLocal({ tag_names })} />
-      <FullTextPanel reference={current} projectId={projectId} onLocalChange={applyLocal} />
-      <div className="space-y-1 text-sm">
-        <div className="font-semibold text-ink-900">Duplicate status</div>
-        {current.duplicate_status === 'possible' && <p className="text-xs text-amber-900">Flagged as a possible duplicate. <Link className="underline" to={`/p/${projectId}/duplicates`}>Compare on the Duplicates page</Link></p>}
-        <div className="flex flex-wrap gap-1">
+      <div className="space-y-4">
+        <AiPanel reference={current} stage={stage} projectId={projectId} onAccept={(d, r) => decide(d, r)} />
+        {aidsReady ? (
+          <>
+            {hasPico(criteria) && <PicoCheck reference={current} terms={criteria} projectId={projectId} />}
+            {hasTerms(criteria) && <KeywordCheck reference={current} terms={criteria} projectId={projectId} />}
+          </>
+        ) : (
+          <p className="text-xs text-slate-500" data-testid="aids-tip">
+            Highlight what matters: add <Link className="underline" to={`/p/${projectId}/settings#pico`}>PICO</Link> or <Link className="underline" to={`/p/${projectId}/settings#criteria`}>criteria keywords</Link>.
+          </p>
+        )}
+      </div>
+      <div className="space-y-4">
+        <NotesEditor reference={current} projectId={projectId} onLocalChange={(notes) => applyLocal({ notes })} />
+        <TagEditor reference={current} tags={tags} projectId={projectId} onChange={(tag_names) => applyLocal({ tag_names })} />
+      </div>
+      <div><FullTextPanel reference={current} projectId={projectId} onLocalChange={applyLocal} /></div>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold text-ink-900">Duplicate</span>
+          {current.duplicate_status === 'possible' && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-900 ring-1 ring-amber-200">possible</span>}
+          <span className="flex-1" />
           {current.duplicate_status === 'duplicate' || current.duplicate_status === 'merged' ? (
-            <Button size="sm" onClick={() => markDuplicate('none')}>Restore to screening</Button>
+            <Button size="sm" variant="secondary" onClick={() => markDuplicate('none')}>Restore to screening</Button>
           ) : (
             <>
-              <Button size="sm" onClick={() => markDuplicate('duplicate')}>Mark as duplicate</Button>
               {current.duplicate_status === 'possible' && <Button size="sm" variant="ghost" onClick={() => markDuplicate('kept')}>Not a duplicate</Button>}
+              <Button size="sm" variant="secondary" onClick={() => markDuplicate('duplicate')}>Mark as duplicate</Button>
             </>
           )}
         </div>
+        {current.duplicate_status === 'possible' && <p className="text-xs text-amber-900">Flagged as a possible duplicate. <Link className="underline" to={`/p/${projectId}/duplicates`}>Compare on the Duplicates page</Link></p>}
+        <SimilarPanel referenceId={current.id} stage={stage} onOpen={(id) => void openById(id)} />
+        <HistoryPanel referenceId={current.id} version={`${historyVersion}`} />
       </div>
-      <SimilarPanel referenceId={current.id} stage={stage} onOpen={(id) => void openById(id)} />
-      <HistoryPanel referenceId={current.id} version={`${historyVersion}`} />
     </div>
   );
 

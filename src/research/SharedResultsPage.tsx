@@ -61,7 +61,7 @@ export function SharedResultsPage() {
       <div role="tablist" aria-label="Results view" className="flex gap-1 border-b border-slate-200">
         {([...(dashboard.length ? [['dashboard', 'Dashboard'] as const] : []), ['summary', 'Summary'] as const, ['studio', 'Chart studio'] as const]).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams({ view: k }, { replace: true })}
-            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-ink-700 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
+            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
             {label}
           </button>
         ))}

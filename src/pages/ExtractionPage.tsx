@@ -55,7 +55,7 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
       <div role="tablist" aria-label={`${M.title} sections`} className="flex flex-wrap gap-1 border-b border-slate-200">
         {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setParams(t.key === 'studies' ? {} : { tab: t.key }, { replace: true })}
-            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === t.key ? 'border-ink-700 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
+            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === t.key ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
             {t.label}
           </button>
         ))}

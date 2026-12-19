@@ -8,10 +8,11 @@ import { OTHER, SERIES, type ChartResult } from '../lib/research/studio';
  * tooltip (HTML, outside the SVG, so it never ends up in the download).
  */
 export const W = 760, H = 440;
-const INK = '#16325c', TEXT2 = '#475569', MUTED = '#64748b', GRID = '#e2e8f0', AXIS = '#94a3b8', BAR = '#476ba3', BG = '#ffffff';
+const INK = '#16325c', TEXT2 = '#475569', MUTED = '#64748b', GRID = '#e2e8f0', AXIS = '#94a3b8', BAR = '#29416c', BG = '#ffffff';
 const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
 /** Sequential blue ramp (light → dark) for heatmap cells. */
-const RAMP = ['#cde2fb', '#b7d3f6', '#9ec5f4', '#86b6ef', '#6da7ec', '#5598e7', '#3987e5', '#2a78d6', '#256abf', '#1c5cab', '#184f95', '#104281', '#0d366b'];
+// Sequential lens-teal scale for heat maps (light to dark).
+const RAMP = ['#effcf9', '#d5f7ef', '#b4efe2', '#8ee5d3', '#64d8c3', '#3dc8b1', '#1fb39d', '#129c89', '#0f8577', '#0f7068', '#105c56', '#0f4a46', '#0b3835'];
 
 export const seriesColor = (i: number, name?: string) => (name === 'Other' || i < 0 ? OTHER : SERIES[i % SERIES.length]);
 

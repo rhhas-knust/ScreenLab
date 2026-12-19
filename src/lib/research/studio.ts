@@ -162,7 +162,8 @@ export interface ChartResult {
 }
 
 /** The 8 categorical series colours, in fixed order (validated for colour-blind separation). */
-export const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+// ScreenLab palette: ink navy first, then lens teal, then accents that stay apart for colour-blind readers.
+export const SERIES = ['#29416c', '#0d9488', '#d97706', '#be185d', '#0284c7', '#65a30d', '#7c3aed', '#b91c1c'];
 export const OTHER = '#8a8f98';
 export const MAX_SERIES = 8;
 /** Scatter colours by group: only the first three validate when every pair can sit side by side. */
