@@ -13,6 +13,7 @@ import { QuestionStats } from './QuestionStats';
 import { ChartStudio } from './ChartStudio';
 import { DashboardPanel } from './DashboardPanel';
 import { buildDataset } from '../lib/research/studio';
+import { t } from '../lib/i18n';
 
 /** Read-only results for a supervisor or co-author, opened from /r/<token>. No account needed. */
 export function SharedResultsPage() {
@@ -34,11 +35,11 @@ export function SharedResultsPage() {
     return () => { document.title = 'ScreenLab'; };
   }, [d]);
 
-  if (q.isLoading) return <PageLoader label="Loading results…" />;
+  if (q.isLoading) return <PageLoader label={t('Loading results…')} />;
   if (q.error || !d || !ov) {
     return (
       <div className="mx-auto max-w-lg p-6">
-        <Alert>{q.error ? friendlyError(q.error) : 'This results link is not valid. It may have been turned off or replaced — ask the researcher for a new one.'}</Alert>
+        <Alert>{q.error ? friendlyError(q.error) : t('This results link is not valid. It may have been turned off or replaced — ask the researcher for a new one.')}</Alert>
       </div>
     );
   }
@@ -47,18 +48,18 @@ export function SharedResultsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6" data-testid="rh-shared-results">
       <header className="space-y-1">
-        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Survey results · read-only</p>
+        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{t('Survey results · read-only')}</p>
         <h1 className="text-2xl font-semibold text-ink-900">{d.title}</h1>
         {meta && <p className="text-sm text-slate-600">{meta}</p>}
         {d.description && <p className="max-w-3xl pt-1 text-sm text-slate-700">{d.description}</p>}
       </header>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Responses" value={fmt(ov.responses)} />
-        <Stat label="Questions shown" value={d.fields.length} />
-        <Stat label="Avg. completion" value={`${ov.completion}%`} />
-        <Stat label="Collected" value={<span className="text-base">{fmtDate(ov.first, false)}</span>} sub={ov.last && ov.first?.slice(0, 10) !== ov.last.slice(0, 10) ? `to ${fmtDate(ov.last, false)}` : undefined} />
+        <Stat label={t('Responses')} value={fmt(ov.responses)} />
+        <Stat label={t('Questions shown')} value={d.fields.length} />
+        <Stat label={t('Avg. completion')} value={`${ov.completion}%`} />
+        <Stat label={t('Collected')} value={<span className="text-base">{fmtDate(ov.first, false)}</span>} sub={ov.last && ov.first?.slice(0, 10) !== ov.last.slice(0, 10) ? t('to {last}', { last: fmtDate(ov.last, false) }) : undefined} />
       </div>
-      <div role="tablist" aria-label="Results view" className="flex gap-1 border-b border-slate-200">
+      <div role="tablist" aria-label={t('Results view')} className="flex gap-1 border-b border-slate-200">
         {([...(dashboard.length ? [['dashboard', 'Dashboard'] as const] : []), ['summary', 'Summary'] as const, ['studio', 'Chart studio'] as const]).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams({ view: k }, { replace: true })}
             className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
@@ -67,7 +68,7 @@ export function SharedResultsPage() {
         ))}
       </div>
       {d.responses.length === 0 ? (
-        <p className="text-sm text-slate-600">No responses yet.</p>
+        <p className="text-sm text-slate-600">{t('No responses yet.')}</p>
       ) : tab === 'dashboard' && ds ? (
         <DashboardPanel items={dashboard} ds={ds} completion={ov.completion} />
       ) : tab === 'studio' ? (
@@ -76,7 +77,7 @@ export function SharedResultsPage() {
         <div className="space-y-3">
           {ov.perDay.length > 1 && (
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-ink-900">Responses per day</h2>
+              <h2 className="mb-2 text-sm font-semibold text-ink-900">{t('Responses per day')}</h2>
               <PerDayChart days={ov.perDay} />
             </div>
           )}
@@ -84,7 +85,7 @@ export function SharedResultsPage() {
         </div>
       )}
       <p className="text-xs text-slate-500">
-        Shared from ResearchHub (ScreenLab).{weights ? ' Percentages and means are weighted to population targets.' : ''} Email-address answers are never shown{d.include_text ? '' : ', and open-text answers are hidden'}. Question numbers (Q1, Q2 …) follow the questions shown here.
+        {t('Shared from ResearchHub (ScreenLab).{v} Email-address answers are never shown{v2}. Question numbers (Q1, Q2 …) follow the questions shown here.', { v: weights ? ' ' + t('Percentages and means are weighted to population targets.') : '', v2: d.include_text ? '' : t(', and open-text answers are hidden') })}
       </p>
     </div>
   );

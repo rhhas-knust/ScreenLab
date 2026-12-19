@@ -10,6 +10,7 @@ import { RobPlotTab } from '../extraction/RobPlot';
 import { ImportTab } from '../extraction/ImportTab';
 import { BulkFinalise } from '../extraction/BulkFinalise';
 import { parseFilter, stateOf, type StudyFilter } from '../lib/extraction/studyState';
+import { t } from '../lib/i18n';
 
 const TABS: { key: 'studies' | 'form' | 'agreement' | 'plot' | 'import'; label: string; only?: ModuleKind }[] = [
   { key: 'studies', label: 'Studies' },
@@ -52,7 +53,7 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
         <h1 className="text-2xl font-semibold text-ink-900">{M.title}</h1>
         <p className="text-sm text-slate-600">{INTRO[kind]}</p>
       </div>
-      <div role="tablist" aria-label={`${M.title} sections`} className="flex flex-wrap gap-1 border-b border-slate-200">
+      <div role="tablist" aria-label={t('{title} sections', { title: M.title })} className="flex flex-wrap gap-1 border-b border-slate-200">
         {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setParams(t.key === 'studies' ? {} : { tab: t.key }, { replace: true })}
             className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === t.key ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
@@ -66,30 +67,30 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
       {tab === 'plot' && form && <RobPlotTab projectId={projectId} title={project.data.title} form={form} progress={rows} />}
       {tab === 'import' && <ImportTab key={kind} kind={kind} projectId={projectId} form={form} progress={rows} />}
       {tab !== 'form' && tab !== 'import' && !form && (
-        <EmptyState title={`Set up the ${M.noun} form first`} action={<Link className="underline" to="?tab=form">Choose a form</Link>}>
-          Pick a ready-made form and adjust it. Your co-reviewer will use the same one.
+        <EmptyState title={t('Set up the {noun} form first', { noun: M.noun })} action={<Link className="underline" to="?tab=form">{t('Choose a form')}</Link>}>
+          {t('Pick a ready-made form and adjust it. Your co-reviewer will use the same one.')}
         </EmptyState>
       )}
 
       {tab === 'studies' && form && (
         rows.length === 0 ? (
-          <EmptyState title="No included studies yet">Studies you include at full text appear here.</EmptyState>
+          <EmptyState title={t('No included studies yet')}>{t('Studies you include at full text appear here.')}</EmptyState>
         ) : (
           <div className="space-y-3">
             {reviewers < 2 && (
               <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
-                You are the only reviewer on this project. To work in duplicate, add your co-reviewer in{' '}
-                <Link className="underline" to={`/p/${projectId}/settings#team`}>Settings → Review team</Link>.
+                {t('You are the only reviewer on this project. To work in duplicate, add your co-reviewer in')}{' '}
+                <Link className="underline" to={`/p/${projectId}/settings#team`}>{t('Settings → Review team')}</Link>.
               </p>
             )}
             <BulkFinalise kind={kind} projectId={projectId} form={form} progress={rows} reviewers={reviewers} onShowDisagreements={() => setFilter('compare')} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="Your to do" value={count('todo')} />
-              <Stat label="Waiting for co-reviewer" value={count('waiting')} tone="muted" />
-              <Stat label="Ready to compare" value={count('compare')} tone="maybe" />
-              <Stat label="Final agreed" value={count('final')} tone="include" />
+              <Stat label={t('Your to do')} value={count('todo')} />
+              <Stat label={t('Waiting for co-reviewer')} value={count('waiting')} tone="muted" />
+              <Stat label={t('Ready to compare')} value={count('compare')} tone="maybe" />
+              <Stat label={t('Final agreed')} value={count('final')} tone="include" />
             </div>
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Show">
+            <div className="flex flex-wrap gap-1" role="group" aria-label={t('Show')}>
               {([['all', 'All'], ['todo', 'To do'], ['compare', 'Ready to compare'], ['final', 'Final agreed']] as [Filter, string][]).map(([k, l]) => (
                 <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
                   className={cx('rounded-full px-3 py-1 text-sm', filter === k ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 ring-1 ring-slate-200 hover:bg-ink-50')}>{l}</button>
@@ -104,12 +105,12 @@ export function ExtractionPage({ kind = 'extraction' }: { kind?: ModuleKind }) {
                       <span className="block truncate text-sm font-medium text-ink-900">{r.title}</span>
                       <span className="block text-xs text-slate-500">{studyLabel(r.authors, r.year)}{kind === 'rob' ? (r.final_overall ? ` · ${r.final_overall} risk` : '') : (r.final_tier ? ` · ${r.final_tier}` : '')}</span>
                     </span>
-                    <span className="text-xs text-slate-500">{r.complete_count} done</span>
+                    <span className="text-xs text-slate-500">{t('{complete_count} done', { complete_count: r.complete_count })}</span>
                     <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium', s.cls)}>{s.text}</span>
                   </Link>
                 </li>
               ))}
-              {shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-slate-500">Nothing here.</li>}
+              {shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-slate-500">{t('Nothing here.')}</li>}
             </ul>
           </div>
         )

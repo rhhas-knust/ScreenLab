@@ -50,7 +50,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
       setShowPdf(true);
       toast(t('PDF attached'));
     } catch (e) {
-      toast(`Upload failed: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Upload failed: {e}', { e: friendlyError(e) }), { kind: 'error' });
     } finally {
       setUploading(false);
     }
@@ -76,7 +76,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
       {first ? (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium text-emerald-800">{t('📄 PDF attached')}</span>
-          <Button size="sm" variant="ghost" onClick={() => setShowPdf((s) => !s)}>{showPdf ? 'Hide PDF' : 'Show PDF here'}</Button>
+          <Button size="sm" variant="ghost" onClick={() => setShowPdf((s) => !s)}>{showPdf ? t('Hide PDF') : t('Show PDF here')}</Button>
           {pdfUrl.data && <a className={linkCls} href={pdfUrl.data} target="_blank" rel="noopener noreferrer">{t('Open in new tab ↗')}</a>}
         </div>
       ) : hasDoi ? (
@@ -97,7 +97,7 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
         {title && <a className={linkCls} href={scholarUrl(title)} target="_blank" rel="noopener noreferrer">{t('Google Scholar ↗')}</a>}
         {title && <a className={linkCls} href={europePmcUrl(title)} target="_blank" rel="noopener noreferrer">{t('Europe PMC ↗')}</a>}
         <label className={cx(linkCls, 'cursor-pointer')}>
-          {first ? 'Attach another PDF' : 'Attach PDF'}
+          {first ? t('Attach another PDF') : t('Attach PDF')}
           <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       </div>
@@ -105,8 +105,8 @@ export function FullTextFinder({ reference: r, projectId, onLocalChange }: {
 
       {first && showPdf && (
         pdfUrl.data
-          ? <iframe title={`PDF: ${first.file_name ?? 'full text'}`} src={pdfUrl.data} className="mt-3 h-[80vh] w-full rounded-lg border border-slate-300 bg-white" />
-          : <div className="mt-3 flex h-40 items-center justify-center text-sm text-slate-600">{pdfUrl.error ? friendlyError(pdfUrl.error, 'Could not open the PDF.') : 'Loading PDF…'}</div>
+          ? <iframe title={t('PDF: {v}', { v: first.file_name ?? t('full text') })} src={pdfUrl.data} className="mt-3 h-[80vh] w-full rounded-lg border border-slate-300 bg-white" />
+          : <div className="mt-3 flex h-40 items-center justify-center text-sm text-slate-600">{pdfUrl.error ? friendlyError(pdfUrl.error, 'Could not open the PDF.') : t('Loading PDF…')}</div>
       )}
     </section>
   );

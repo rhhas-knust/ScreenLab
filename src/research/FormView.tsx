@@ -119,7 +119,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
       <h1 className="text-2xl font-semibold text-ink-900">{local.title}</h1>
       {(form.university || form.department) && <p className="mt-1 text-sm text-slate-500">{[form.department, form.university].filter(Boolean).join(' · ')}</p>}
       {local.description && <p className="mt-3 whitespace-pre-wrap text-slate-700">{local.description}</p>}
-      {form.closes_at && !closed && <p className="mt-3 text-xs text-slate-500">Open until {fmtDate(form.closes_at)}</p>}
+      {form.closes_at && !closed && <p className="mt-3 text-xs text-slate-500">{t('Open until {closes_at}', { closes_at: fmtDate(form.closes_at) })}</p>}
       {!closed && consent !== 'pending' && asked.some((x) => x.required) && <p className="mt-3 text-xs text-rose-700">{t('* Required')}</p>}
     </header>
   );
@@ -133,9 +133,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
         <p className="text-3xl" aria-hidden="true">✓</p>
         <h2 className="mt-2 text-xl font-semibold text-ink-900">{t('Thank you!')}</h2>
         <p className="mt-2 whitespace-pre-wrap text-slate-700">
-          {done === 'queued'
-            ? 'Your answers are saved on this device. They will be sent automatically when there is an internet connection — keep this page or the app open, or open the link again later.'
-            : done ? local.thank_you_message || 'Your response has been recorded.' : 'A response has already been submitted from this device.'}
+          {done === 'queued' ? t('Your answers are saved on this device. They will be sent automatically when there is an internet connection — keep this page or the app open, or open the link again later.') : done ? local.thank_you_message || t('Your response has been recorded.') : t('A response has already been submitted from this device.')}
         </p>
         {done && shown.some((f) => f.type === 'calc' && f.settings?.show_result && typeof scored[f.id] === 'number') && (
           <dl className="mx-auto mt-4 max-w-sm space-y-1 text-left text-sm" data-testid="rh-final-scores">
@@ -187,7 +185,7 @@ export function FormView({ form, preview = false, alreadyDone = false, onSubmit 
         {serverError && <Alert>{serverError}</Alert>}
         {asked.length > 0 && (
           <Button type="submit" variant="primary" size="lg" loading={submitting} disabled={preview} className="w-full sm:w-auto">
-            {preview ? 'Submit (disabled in preview)' : 'Submit'}
+            {preview ? t('Submit (disabled in preview)') : t('Submit')}
           </Button>
         )}
       </form>
@@ -328,8 +326,8 @@ function RankingInput({ f, v, set, optionLabel }: { f: LocalField; v: string[] |
           <li key={o} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-sm">
             <span className="w-5 text-right font-semibold text-slate-500 tabular-nums">{i + 1}.</span>
             <span className="flex-1">{optionLabel(o)}</span>
-            <Button id={i === 0 ? `field-${f.id}` : undefined} size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${optionLabel(o)} up`}>↑</Button>
-            <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={`Move ${optionLabel(o)} down`}>↓</Button>
+            <Button id={i === 0 ? `field-${f.id}` : undefined} size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('Move {o} up', { o: optionLabel(o) })}>↑</Button>
+            <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={t('Move {o} down', { o: optionLabel(o) })}>↓</Button>
           </li>
         ))}
       </ol>

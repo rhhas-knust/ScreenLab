@@ -14,6 +14,7 @@ import { fmtDate, qk, useProject, useSettings, useStats } from '../lib/hooks';
 import { Alert, Button, Card, Spinner, Textarea } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { disclosureText } from './AiUse';
+import { t } from '../lib/i18n';
 
 function summarise(form: ExtractionForm | null, rows: { reference_id: string; status: string; data: ExtractionData }[] | undefined): AgreementSummary | null {
   if (!form || !rows) return null;
@@ -70,7 +71,7 @@ export function MethodsDraft({ projectId, title }: { projectId: string; title: s
     try {
       await saveSettingsKey(projectId, 'methods_draft', { text, saved_at: new Date().toISOString() });
       await qc.invalidateQueries({ queryKey: qk.settings(projectId) });
-      toast('Draft saved');
+      toast(t('Draft saved'));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     } finally {
@@ -85,25 +86,24 @@ export function MethodsDraft({ projectId, title }: { projectId: string; title: s
     <div className="space-y-3" data-testid="methods-draft">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold text-ink-900">Draft methods section</h2>
+          <h2 className="font-semibold text-ink-900">{t('Draft methods section')}</h2>
           <p className="text-sm text-slate-600">
-            Written from your search log, screening numbers, AI use, extraction, risk of bias, PROSPERO answers and GRADE table, in PRISMA 2020 order.
-            Edit freely; [bracketed] text marks what ScreenLab cannot know.
+            {t('Written from your search log, screening numbers, AI use, extraction, risk of bias, PROSPERO answers and GRADE table, in PRISMA 2020 order. Edit freely; [bracketed] text marks what ScreenLab cannot know.')}
           </p>
         </div>
-        <Button variant="secondary" onClick={async () => { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Select the text and copy it manually', { kind: 'error' }); } }}>Copy</Button>
-        <Button variant="secondary" onClick={() => downloadText(`${base}.doc`, wordDoc('Methods', []).replace('</body>', paras.map((p) => `<h2 style="font-size:12pt">${p.h.replace(/</g, '&lt;')}</h2><p>${p.body.replace(/</g, '&lt;')}</p>`).join('') + '</body>'), 'application/msword')} data-testid="methods-word">Word</Button>
-        <Button variant="primary" onClick={save} loading={busy} data-testid="methods-save">Save</Button>
+        <Button variant="secondary" onClick={async () => { try { await navigator.clipboard.writeText(text); toast(t('Copied')); } catch { toast(t('Select the text and copy it manually'), { kind: 'error' }); } }}>{t('Copy')}</Button>
+        <Button variant="secondary" onClick={() => downloadText(`${base}.doc`, wordDoc('Methods', []).replace('</body>', paras.map((p) => `<h2 style="font-size:12pt">${p.h.replace(/</g, '&lt;')}</h2><p>${p.body.replace(/</g, '&lt;')}</p>`).join('') + '</body>'), 'application/msword')} data-testid="methods-word">{t('Word')}</Button>
+        <Button variant="primary" onClick={save} loading={busy} data-testid="methods-save">{t('Save')}</Button>
       </div>
       {saved?.text && saved.text !== generated && (
         <Alert kind="info">
-          Showing your saved draft ({fmtDate(saved.saved_at ?? null)}). The project data may have changed since.{' '}
-          <button type="button" className="font-medium underline" onClick={() => { if (window.confirm('Replace your edited text with a fresh draft from the current data?')) setText(generated); }}>Rebuild from current data</button>
+          {t('Showing your saved draft (')}{fmtDate(saved.saved_at ?? null)}{t('). The project data may have changed since.')}{' '}
+          <button type="button" className="font-medium underline" onClick={() => { if (window.confirm(t('Replace your edited text with a fresh draft from the current data?'))) setText(generated); }}>{t('Rebuild from current data')}</button>
         </Alert>
       )}
-      {placeholders > 0 && <p className="text-sm text-amber-800">{placeholders} [bracketed] gap{placeholders === 1 ? '' : 's'} to fill in.</p>}
+      {placeholders > 0 && <p className="text-sm text-amber-800">{t('{placeholders} [bracketed] gap{v} to fill in.', { placeholders, v: placeholders === 1 ? '' : 's' })}</p>}
       <Card className="p-3">
-        <Textarea aria-label="Methods draft" rows={Math.min(40, text.split('\n').length + 6)} value={text} onChange={(e) => setText(e.target.value)} className="font-serif text-[0.95rem] leading-relaxed" />
+        <Textarea aria-label={t('Methods draft')} rows={Math.min(40, text.split('\n').length + 6)} value={text} onChange={(e) => setText(e.target.value)} className="font-serif text-[0.95rem] leading-relaxed" />
       </Card>
     </div>
   );

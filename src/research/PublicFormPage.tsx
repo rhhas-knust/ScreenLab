@@ -76,7 +76,7 @@ export function PublicFormPage() {
   } else if (q.error) {
     body = (
       <>
-        <Alert>{isNetworkError(q.error) ? 'No internet connection. Open this link once while online and it will then work offline on this device.' : friendlyError(q.error, 'Could not load the questionnaire.')}</Alert>
+        <Alert>{isNetworkError(q.error) ? t('No internet connection. Open this link once while online and it will then work offline on this device.') : friendlyError(q.error, 'Could not load the questionnaire.')}</Alert>
         <Button className="mt-3" onClick={() => q.refetch()}>{t('Try again')}</Button>
       </>
     );
@@ -125,7 +125,7 @@ export function PublicFormPage() {
             )}
             {refused.map((w) => (
               <div key={w.client_id} className="flex flex-wrap items-center gap-2">
-                <span className="flex-1">A response saved {new Date(w.created_at).toLocaleString()} was not accepted: {w.error}</span>
+                <span className="flex-1">{t('A response saved {v} was not accepted: {error}', { v: new Date(w.created_at).toLocaleString(), error: w.error })}</span>
                 <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('Discard this saved response?'))) { await deleteItem(w.client_id); await refresh(); } }}>{t('Discard')}</Button>
               </div>
             ))}

@@ -50,7 +50,7 @@ export function useLang(): Lang {
 }
 
 /** Translate English text, filling {placeholders}. Falls back to English. */
-export function t(text: string, vars?: Record<string, string | number>): string {
+export function t(text: string, vars?: Record<string, string | number | boolean | null | undefined>): string {
   const out = current === 'en' ? text : DICTIONARIES[current][text] ?? text;
   return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? (typeof vars[k] === 'number' ? fmtNum(vars[k] as number) : String(vars[k])) : m)) : out;
 }
@@ -60,7 +60,7 @@ export function tx(text: string, nodes: Record<string, ReactNode>): ReactNode {
   return parts.map((p, i) => (i % 2 ? <Fragment key={i}>{p in nodes ? nodes[p] : `{${p}}`}</Fragment> : p));
 }
 /** Singular or plural English key, chosen by n. */
-export function tn(n: number, one: string, many: string, vars?: Record<string, string | number>): string {
+export function tn(n: number, one: string, many: string, vars?: Record<string, string | number | boolean | null | undefined>): string {
   return t(n === 1 ? one : many, { n, ...vars });
 }
 const LOCALE: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', ar: 'ar' };

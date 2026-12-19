@@ -8,7 +8,7 @@ import { qk } from '../lib/hooks';
 import type { Project, ProjectSettings, Reference } from '../lib/types';
 import { Alert, Button, Label, Textarea } from './ui';
 import { useToast } from './Toast';
-import { t, tx } from '../lib/i18n';
+import { t, tn, tx } from '../lib/i18n';
 
 export const INC_MARK = 'rounded bg-emerald-100 px-0.5 text-inherit underline decoration-emerald-700 decoration-2 underline-offset-2';
 export const EXC_MARK = 'rounded bg-rose-100 px-0.5 text-inherit underline decoration-rose-700 decoration-wavy decoration-2 underline-offset-2';
@@ -58,11 +58,11 @@ export function CriteriaKeywordsEditor({ project, settings }: { project: Project
     const have = parseTerms(existing);
     const add = suggestTerms(text).filter((t) => !have.includes(t));
     if (!add.length) {
-      toast(text ? 'No new keywords found in the criteria text.' : 'Write your criteria in “Project settings” first.');
+      toast(text ? t('No new keywords found in the criteria text.') : t('Write your criteria in “Project settings” first.'));
       return;
     }
     set([...have, ...add].join('\n'));
-    toast(`${add.length} suggested keyword${add.length === 1 ? '' : 's'} added — please review and edit them before saving.`);
+    toast(tn(add.length, '{n} suggested keyword added — please review and edit them before saving.', '{n} suggested keywords added — please review and edit them before saving.', { n: add.length }));
   };
 
   const save = async () => {

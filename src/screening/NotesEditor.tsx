@@ -42,7 +42,7 @@ export function NotesEditor({ reference, projectId, onLocalChange }: { reference
     <div>
       <div className="mb-1 flex items-center justify-between">
         <label htmlFor="notes" className="text-sm font-semibold text-ink-900">{t('Notes')}</label>
-        <span className="text-xs text-slate-500" aria-live="polite">{dirty ? 'Typing…' : value ? 'Saved locally & syncing' : ''}</span>
+        <span className="text-xs text-slate-500" aria-live="polite">{dirty ? t('Typing…') : value ? t('Saved locally & syncing') : ''}</span>
       </div>
       <Textarea
         id="notes"

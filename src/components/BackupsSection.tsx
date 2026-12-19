@@ -29,7 +29,7 @@ export function BackupsSection({ projectId, title, isOwner }: { projectId: strin
       await restoreSnapshot(s.id);
       setConfirm(null);
       await qc.invalidateQueries();
-      toast(`Restored the backup from ${fmtDate(s.created_at)}. The state just before was saved too.`);
+      toast(t('Restored the backup from {created_at}. The state just before was saved too.', { created_at: fmtDate(s.created_at) }));
     } catch (e) { toast(friendlyError(e), { kind: 'error' }); } finally { setBusy(null); }
   };
   const download = async (s: Snapshot) => {
@@ -55,7 +55,7 @@ export function BackupsSection({ projectId, title, isOwner }: { projectId: strin
             <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
               <span className="min-w-0 flex-1">
                 <span className="font-medium text-ink-900">{fmtDate(s.created_at)}</span>
-                <span className="text-xs text-slate-500"> · {KIND[s.kind]}</span>
+                <span className="text-xs text-slate-500"> · {t(KIND[s.kind])}</span>
                 <span className="block text-xs text-slate-500">{summary(s)}</span>
               </span>
               {isOwner && <Button size="sm" variant="ghost" loading={busy === `dl-${s.id}`} onClick={() => void download(s)}>{t('Download')}</Button>}

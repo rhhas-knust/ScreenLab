@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fmt } from '../lib/hooks';
+import { t } from '../lib/i18n';
 
 /**
  * Single-series horizontal bar chart (magnitude). One hue, values labelled
@@ -16,7 +17,7 @@ export function BarList({ title, rows, empty = 'No data yet.' }: { title: string
         <span className="text-sm font-semibold text-ink-900">{title}</span>
         {rows.length > 0 && (
           <button type="button" className="text-xs text-ink-700 underline" onClick={() => setTable((t) => !t)}>
-            {table ? 'Show chart' : 'Show table'}
+            {table ? t('Show chart') : t('Show table')}
           </button>
         )}
       </figcaption>
@@ -24,7 +25,7 @@ export function BarList({ title, rows, empty = 'No data yet.' }: { title: string
         <p className="text-sm text-slate-500">{empty}</p>
       ) : table ? (
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs text-slate-500"><th className="py-1">Category</th><th className="py-1 text-right">Records</th><th className="py-1 text-right">Share</th></tr></thead>
+          <thead><tr className="text-left text-xs text-slate-500"><th className="py-1">{t('Category')}</th><th className="py-1 text-right">{t('Records')}</th><th className="py-1 text-right">{t('Share')}</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.label} className="border-t border-slate-100">

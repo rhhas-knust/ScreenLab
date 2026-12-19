@@ -18,6 +18,7 @@ import { FormView } from './FormView';
 import { SharePanel } from './SharePanel';
 import { StatusBadge } from './StatusBadge';
 import { TranslationsEditor } from './TranslationsEditor';
+import { t } from '../lib/i18n';
 
 type Details = Pick<RhProject, 'title' | 'description' | 'university' | 'department' | 'year' | 'thank_you_message'
   | 'consent_text' | 'closes_at' | 'max_responses' | 'one_per_device' | 'translations'> & { form_options: FormOptions };
@@ -93,9 +94,9 @@ export function FormBuilderPage() {
   if (pq.error) {
     return (
       <div className="mx-auto max-w-lg p-6 text-center">
-        <h1 className="text-xl font-semibold text-ink-900">Questionnaire not found</h1>
-        <p className="mt-2 text-sm text-slate-600">It does not exist, was deleted, or belongs to another account.</p>
-        <Link to="/research" className="mt-4 inline-block font-medium underline">Back to ResearchHub</Link>
+        <h1 className="text-xl font-semibold text-ink-900">{t('Questionnaire not found')}</h1>
+        <p className="mt-2 text-sm text-slate-600">{t('It does not exist, was deleted, or belongs to another account.')}</p>
+        <Link to="/research" className="mt-4 inline-block font-medium underline">{t('Back to ResearchHub')}</Link>
       </div>
     );
   }
@@ -140,7 +141,7 @@ export function FormBuilderPage() {
         qc.invalidateQueries({ queryKey: rk.fields(formId) }),
         qc.invalidateQueries({ queryKey: rk.list }),
       ]);
-      toast(status === 'active' ? 'Published — share the link below' : status === 'closed' ? 'Questionnaire closed' : 'Saved');
+      toast(status === 'active' ? t('Published — share the link below') : status === 'closed' ? t('Questionnaire closed') : t('Saved'));
       return true;
     } catch (e) {
       setErrors([friendlyError(e, 'Could not save.')]);
@@ -152,7 +153,7 @@ export function FormBuilderPage() {
 
   const remove = async () => {
     const extra = responseCount ? ` and its ${responseCount} response${responseCount === 1 ? '' : 's'}` : '';
-    if (!window.confirm(`Delete “${project.title}”${extra}? This cannot be undone.`)) return;
+    if (!window.confirm(t('Delete “{title}”{extra}? This cannot be undone.', { title: project.title, extra }))) return;
     try {
       await deleteRhProject(formId);
       setDirty(false);
@@ -166,23 +167,23 @@ export function FormBuilderPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4 pb-28 sm:p-6 sm:pb-28">
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/research" className="text-sm text-slate-600 hover:underline">← ResearchHub</Link>
+        <Link to="/research" className="text-sm text-slate-600 hover:underline">{t('← ResearchHub')}</Link>
         <span className="flex-1" />
         <StatusBadge status={project.status} />
         <Link to={`/research/${formId}/responses`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
-          Responses ({responseCount})
+          {t('Responses (')}{responseCount})
         </Link>
       </div>
       <h1 className="text-2xl font-semibold text-ink-900">{project.title}</h1>
 
       {project.status !== 'draft' && <SharePanel project={project} />}
       {project.status !== 'draft' && <InvitePanel project={project} />}
-      {autoClosed && <Alert kind="info">{autoClosed}, so the form is no longer taking responses. Change the closing rules below and save to reopen it.</Alert>}
-      {responseCount > 0 && <Alert kind="info">This questionnaire has {responseCount} response{responseCount === 1 ? '' : 's'}. Editing questions now may make earlier and later answers inconsistent.</Alert>}
+      {autoClosed && <Alert kind="info">{t('{autoClosed}, so the form is no longer taking responses. Change the closing rules below and save to reopen it.', { autoClosed })}</Alert>}
+      {responseCount > 0 && <Alert kind="info">{t('This questionnaire has {responseCount} response{v}. Editing questions now may make earlier and later answers inconsistent.', { responseCount, v: responseCount === 1 ? '' : 's' })}</Alert>}
 
       <div className="flex gap-2" role="tablist">
-        <Button variant={preview ? 'secondary' : 'primary'} size="sm" onClick={() => setPreview(false)} aria-pressed={!preview}>Edit</Button>
-        <Button variant={preview ? 'primary' : 'secondary'} size="sm" onClick={() => setPreview(true)} aria-pressed={preview}>Preview</Button>
+        <Button variant={preview ? 'secondary' : 'primary'} size="sm" onClick={() => setPreview(false)} aria-pressed={!preview}>{t('Edit')}</Button>
+        <Button variant={preview ? 'primary' : 'secondary'} size="sm" onClick={() => setPreview(true)} aria-pressed={preview}>{t('Preview')}</Button>
       </div>
 
       {preview ? (
@@ -197,57 +198,57 @@ export function FormBuilderPage() {
       ) : (
         <>
           <Card className="space-y-3 p-4">
-            <h2 className="font-semibold text-ink-900">Details</h2>
+            <h2 className="font-semibold text-ink-900">{t('Details')}</h2>
             <div>
-              <Label htmlFor="rh-title">Title</Label>
+              <Label htmlFor="rh-title">{t('Title')}</Label>
               <Input id="rh-title" value={details.title} onChange={(e) => editDetails({ title: e.target.value })} maxLength={300} />
             </div>
             <div>
-              <Label htmlFor="rh-desc" hint="(shown at the top of the form — purpose, consent, time needed)">Introduction</Label>
+              <Label htmlFor="rh-desc" hint={t('(shown at the top of the form — purpose, consent, time needed)')}>{t('Introduction')}</Label>
               <Textarea id="rh-desc" rows={3} value={details.description ?? ''} onChange={(e) => editDetails({ description: e.target.value })} maxLength={5000} />
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <Label htmlFor="rh-uni">University</Label>
+                <Label htmlFor="rh-uni">{t('University')}</Label>
                 <Select id="rh-uni" value={details.university ?? ''} onChange={(e) => editDetails({ university: e.target.value })}>
                   <option value="">—</option>
                   {UNIVERSITIES.map((u) => <option key={u} value={u}>{u}</option>)}
                 </Select>
               </div>
               <div>
-                <Label htmlFor="rh-dept">Department</Label>
+                <Label htmlFor="rh-dept">{t('Department')}</Label>
                 <Input id="rh-dept" value={details.department ?? ''} onChange={(e) => editDetails({ department: e.target.value })} maxLength={200} />
               </div>
               <div>
-                <Label htmlFor="rh-year">Year</Label>
+                <Label htmlFor="rh-year">{t('Year')}</Label>
                 <Input id="rh-year" value={details.year ?? ''} onChange={(e) => editDetails({ year: e.target.value })} placeholder="e.g. 2026" maxLength={50} />
               </div>
             </div>
             <div>
-              <Label htmlFor="rh-thanks" hint="(optional)">Thank-you message</Label>
-              <Input id="rh-thanks" value={details.thank_you_message ?? ''} onChange={(e) => editDetails({ thank_you_message: e.target.value })} placeholder="Your response has been recorded." maxLength={2000} />
+              <Label htmlFor="rh-thanks" hint={t('(optional)')}>{t('Thank-you message')}</Label>
+              <Input id="rh-thanks" value={details.thank_you_message ?? ''} onChange={(e) => editDetails({ thank_you_message: e.target.value })} placeholder={t('Your response has been recorded.')} maxLength={2000} />
             </div>
           </Card>
 
           <Card className="space-y-3 p-4">
-            <h2 className="font-semibold text-ink-900">Information sheet and consent</h2>
+            <h2 className="font-semibold text-ink-900">{t('Information sheet and consent')}</h2>
             <div>
-              <Label htmlFor="rh-consent" hint="(optional — when filled in, respondents must agree before they see the questions)">Participant information</Label>
+              <Label htmlFor="rh-consent" hint={t('(optional — when filled in, respondents must agree before they see the questions)')}>{t('Participant information')}</Label>
               <Textarea id="rh-consent" rows={5} value={details.consent_text ?? ''} onChange={(e) => editDetails({ consent_text: e.target.value })} maxLength={20000}
-                placeholder={'Purpose of the study, what taking part involves, how long it takes, risks and benefits, how answers are kept confidential, that taking part is voluntary and they can stop at any time, and who to contact (researcher and ethics committee).'} />
+                placeholder={t('Purpose of the study, what taking part involves, how long it takes, risks and benefits, how answers are kept confidential, that taking part is voluntary and they can stop at any time, and who to contact (researcher and ethics committee).')} />
             </div>
-            <p className="text-xs text-slate-500">Respondents see this text with “I agree, continue” and “I do not agree”. The time they agreed is saved with each response.</p>
+            <p className="text-xs text-slate-500">{t('Respondents see this text with “I agree, continue” and “I do not agree”. The time they agreed is saved with each response.')}</p>
           </Card>
 
           <Card className="space-y-3 p-4">
-            <h2 className="font-semibold text-ink-900">Closing rules</h2>
+            <h2 className="font-semibold text-ink-900">{t('Closing rules')}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label htmlFor="rh-closes" hint="(optional)">Stop taking responses at</Label>
+                <Label htmlFor="rh-closes" hint={t('(optional)')}>{t('Stop taking responses at')}</Label>
                 <Input id="rh-closes" type="datetime-local" value={toLocalInput(details.closes_at)} onChange={(e) => editDetails({ closes_at: fromLocalInput(e.target.value) })} />
               </div>
               <div>
-                <Label htmlFor="rh-max" hint="(optional)">Stop after this many responses</Label>
+                <Label htmlFor="rh-max" hint={t('(optional)')}>{t('Stop after this many responses')}</Label>
                 <Input id="rh-max" type="number" min={1} inputMode="numeric" value={details.max_responses ?? ''}
                   onChange={(e) => editDetails({ max_responses: e.target.value ? Number(e.target.value) : null })} placeholder="e.g. 200" />
               </div>
@@ -255,20 +256,20 @@ export function FormBuilderPage() {
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-0.5" checked={details.one_per_device} onChange={(e) => editDetails({ one_per_device: e.target.checked })} />
               <span>
-                One response per device
-                <span className="block text-xs text-slate-500">Stops the same phone or browser from submitting twice. Someone could still answer again from another device or a private window, so treat it as a deterrent, not proof of identity.</span>
+                {t('One response per device')}
+                <span className="block text-xs text-slate-500">{t('Stops the same phone or browser from submitting twice. Someone could still answer again from another device or a private window, so treat it as a deterrent, not proof of identity.')}</span>
               </span>
             </label>
           </Card>
 
           <Card className="space-y-3 p-4">
-            <h2 className="font-semibold text-ink-900">Order and quotas</h2>
+            <h2 className="font-semibold text-ink-900">{t('Order and quotas')}</h2>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-0.5" checked={!!details.form_options.randomize_questions}
                 onChange={(e) => editDetails({ form_options: { ...details.form_options, randomize_questions: e.target.checked } })} data-testid="rh-randomize" />
               <span>
-                Show the questions in a random order
-                <span className="block text-xs text-slate-500">Each respondent gets their own order, which reduces order effects. A follow-up question (skip logic) always stays right after its question, and scores stay at the end. To shuffle the answers inside one question, tick that on the question.</span>
+                {t('Show the questions in a random order')}
+                <span className="block text-xs text-slate-500">{t('Each respondent gets their own order, which reduces order effects. A follow-up question (skip logic) always stays right after its question, and scores stay at the end. To shuffle the answers inside one question, tick that on the question.')}</span>
               </span>
             </label>
             <QuotasEditor fields={fields} quotas={details.form_options.quotas ?? []} responses={rq.data ?? []}
@@ -278,20 +279,20 @@ export function FormBuilderPage() {
           <TranslationsEditor value={details.translations} onChange={(t) => editDetails({ translations: t })} fields={fields}
             base={{ title: details.title, description: details.description, consent_text: details.consent_text, thank_you_message: details.thank_you_message }} />
 
-          <section className="space-y-3" aria-label="Questions">
-            <h2 className="font-semibold text-ink-900">Questions ({fields.length})</h2>
-            {fields.length === 0 && <p className="text-sm text-slate-500">No questions yet — add your first question below.</p>}
+          <section className="space-y-3" aria-label={t('Questions')}>
+            <h2 className="font-semibold text-ink-900">{t('Questions ({n})', { n: fields.length })}</h2>
+            {fields.length === 0 && <p className="text-sm text-slate-500">{t('No questions yet — add your first question below.')}</p>}
             {fields.map((f, i) => (
               <FieldEditor key={f.id} field={f} index={i} count={fields.length} earlier={fields.slice(0, i)} all={fields} hasResponses={responseCount > 0}
                 onChange={(p) => patchField(i, p)} onMove={(d) => move(i, d)}
                 onRemove={() => editFields(fields.filter((_, j) => j !== i))}
                 onDuplicate={() => editFields([...fields.slice(0, i + 1), { ...f, id: crypto.randomUUID(), settings: { ...f.settings } }, ...fields.slice(i + 1)])} />
             ))}
-            <Button onClick={() => editFields([...fields, newField(formId)])}>+ Add question</Button>
+            <Button onClick={() => editFields([...fields, newField(formId)])}>{t('+ Add question')}</Button>
           </section>
 
           <div className="border-t border-slate-200 pt-4">
-            <Button variant="ghost" className="text-rose-700" onClick={remove}>Delete questionnaire</Button>
+            <Button variant="ghost" className="text-rose-700" onClick={remove}>{t('Delete questionnaire')}</Button>
           </div>
         </>
       )}
@@ -299,12 +300,12 @@ export function FormBuilderPage() {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2">
           {errors.length > 0 && <Alert className="w-full">{errors.map((e) => <div key={e}>{e}</div>)}</Alert>}
-          <span className="text-sm text-slate-600" role="status">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
+          <span className="text-sm text-slate-600" role="status">{dirty ? t('Unsaved changes') : t('All changes saved')}</span>
           <span className="flex-1" />
-          <Button onClick={() => save()} loading={saving} disabled={!dirty}>Save</Button>
-          {project.status === 'draft' && <Button variant="primary" onClick={() => save('active')} loading={saving}>Publish</Button>}
-          {project.status === 'active' && <Button onClick={() => save('closed')} loading={saving}>Close responses</Button>}
-          {project.status === 'closed' && <Button variant="primary" onClick={() => save('active')} loading={saving}>Reopen</Button>}
+          <Button onClick={() => save()} loading={saving} disabled={!dirty}>{t('Save')}</Button>
+          {project.status === 'draft' && <Button variant="primary" onClick={() => save('active')} loading={saving}>{t('Publish')}</Button>}
+          {project.status === 'active' && <Button onClick={() => save('closed')} loading={saving}>{t('Close responses')}</Button>}
+          {project.status === 'closed' && <Button variant="primary" onClick={() => save('active')} loading={saving}>{t('Reopen')}</Button>}
         </div>
       </div>
     </div>

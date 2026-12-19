@@ -37,7 +37,7 @@ export function DecisionButtons({
             )}
           >
             <span aria-hidden="true" className="text-lg leading-none">{m.icon}</span>
-            <span>{d === 'include' ? 'Include' : d === 'exclude' ? 'Exclude' : 'Maybe'}</span>
+            <span>{d === 'include' ? t('Include') : d === 'exclude' ? t('Exclude') : t('Maybe')}</span>
             <span className="text-[10px] font-normal opacity-70">{t('key')}{' '}{keys[d]}</span>
           </button>
         );

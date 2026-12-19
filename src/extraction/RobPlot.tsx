@@ -7,6 +7,7 @@ import { downloadText, safeFileName } from '../lib/export/formats';
 import { svgMarkup, svgToPng } from '../methods/PrismaDiagram';
 import { Button, Card, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t, tn } from '../lib/i18n';
 
 const FONT = 'Arial, Helvetica, sans-serif';
 
@@ -16,7 +17,7 @@ const TrafficLightSvg = forwardRef<SVGSVGElement, { tl: TrafficLight }>(function
   const W = Math.max(labelW + tl.columns.length * cell + 16, 610);
   const H = top + tl.rows.length * cell + 70;
   return (
-    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Risk-of-bias traffic-light plot" className="h-auto max-w-full">
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={t('Risk-of-bias traffic-light plot')} className="h-auto max-w-full">
       <rect width={W} height={H} fill="#ffffff" />
       {tl.columns.map((c, i) => (
         <text key={c.key} x={labelW + i * cell + cell / 2} y={top - 12} textAnchor="middle" fontSize="11" fontWeight={c.key === 'overall' ? 700 : 400} fontFamily={FONT} fill="#111827">{c.short}</text>
@@ -47,7 +48,7 @@ const TrafficLightSvg = forwardRef<SVGSVGElement, { tl: TrafficLight }>(function
             <text x={20} y={4}>{label}</text>
           </g>
         ))}
-        <text x={0} y={26} fontSize="10" fill="#475569">{tl.columns.filter((c) => c.short !== 'Overall').map((c) => c.short).join(', ')}: checklist items (see the key below the plot).</text>
+        <text x={0} y={26} fontSize="10" fill="#475569">{tl.columns.filter((c) => c.short !== 'Overall').map((c) => c.short).join(', ')}{t(': checklist items (see the key below the plot).')}</text>
       </g>
     </svg>
   );
@@ -59,7 +60,7 @@ const SummarySvg = forwardRef<SVGSVGElement, { form: ExtractionForm; tl: Traffic
   const labelW = 90, barW = 520, rowH = 26, top = 16;
   const W = labelW + barW + 20, H = top + rows.length * rowH + 40;
   return (
-    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Risk-of-bias summary plot" className="h-auto max-w-full">
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={t('Risk-of-bias summary plot')} className="h-auto max-w-full">
       <rect width={W} height={H} fill="#ffffff" />
       {rows.map((r, i) => {
         let x = labelW;
@@ -109,7 +110,7 @@ export function RobPlotTab({ projectId, title, form, progress }: { projectId: st
       return { label: d ? `#${d.seq} ${studyLabel(d.authors, d.year)}` : `#${bySeq.get(f.reference_id)}`, data: f.data };
     });
   if (!studies.length) {
-    return <EmptyState title="No agreed appraisals yet">The plot shows studies once both reviewers have appraised them and the final judgement is saved.</EmptyState>;
+    return <EmptyState title={t('No agreed appraisals yet')}>{t('The plot shows studies once both reviewers have appraised them and the final judgement is saved.')}</EmptyState>;
   }
   const tl = trafficLight(form, studies);
   const base = `${safeFileName(title)}_risk_of_bias`;
@@ -123,7 +124,7 @@ export function RobPlotTab({ projectId, title, form, progress }: { projectId: st
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch {
-      toast('Could not make the PNG. Download the SVG instead.', { kind: 'error' });
+      toast(t('Could not make the PNG. Download the SVG instead.'), { kind: 'error' });
     }
   };
 
@@ -131,9 +132,9 @@ export function RobPlotTab({ projectId, title, form, progress }: { projectId: st
     <div className="space-y-4" data-testid="rob-plot">
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="flex-1 text-sm font-semibold text-ink-900">Traffic-light plot ({studies.length} stud{studies.length === 1 ? 'y' : 'ies'} with an agreed appraisal)</h3>
-          <Button size="sm" variant="secondary" onClick={() => tlRef.current && downloadText(`${base}_traffic_light.svg`, svgMarkup(tlRef.current), 'image/svg+xml')} data-testid="rob-svg">SVG</Button>
-          <Button size="sm" variant="secondary" onClick={() => png(tlRef.current, `${base}_traffic_light`)}>PNG</Button>
+          <h3 className="flex-1 text-sm font-semibold text-ink-900">{tn(studies.length, 'Traffic-light plot ({n} study with an agreed appraisal)', 'Traffic-light plot ({n} studies with an agreed appraisal)')}</h3>
+          <Button size="sm" variant="secondary" onClick={() => tlRef.current && downloadText(`${base}_traffic_light.svg`, svgMarkup(tlRef.current), 'image/svg+xml')} data-testid="rob-svg">{t('SVG')}</Button>
+          <Button size="sm" variant="secondary" onClick={() => png(tlRef.current, `${base}_traffic_light`)}>{t('PNG')}</Button>
         </div>
         <div className="overflow-x-auto"><TrafficLightSvg ref={tlRef} tl={tl} /></div>
         <ul className="grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
@@ -142,9 +143,9 @@ export function RobPlotTab({ projectId, title, form, progress }: { projectId: st
       </Card>
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="flex-1 text-sm font-semibold text-ink-900">Summary plot (share of studies per answer)</h3>
-          <Button size="sm" variant="secondary" onClick={() => sumRef.current && downloadText(`${base}_summary.svg`, svgMarkup(sumRef.current), 'image/svg+xml')}>SVG</Button>
-          <Button size="sm" variant="secondary" onClick={() => png(sumRef.current, `${base}_summary`)}>PNG</Button>
+          <h3 className="flex-1 text-sm font-semibold text-ink-900">{t('Summary plot (share of studies per answer)')}</h3>
+          <Button size="sm" variant="secondary" onClick={() => sumRef.current && downloadText(`${base}_summary.svg`, svgMarkup(sumRef.current), 'image/svg+xml')}>{t('SVG')}</Button>
+          <Button size="sm" variant="secondary" onClick={() => png(sumRef.current, `${base}_summary`)}>{t('PNG')}</Button>
         </div>
         <div className="overflow-x-auto"><SummarySvg ref={sumRef} form={form} tl={tl} /></div>
       </Card>

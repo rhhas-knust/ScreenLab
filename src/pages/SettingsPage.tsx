@@ -67,9 +67,9 @@ function ReasonsEditor({ projectId, reasons }: { projectId: string; reasons: Exc
             </Select>
             <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={r.is_active} onChange={(e) => run(() => updateReason(r.id, { is_active: e.target.checked }))} />{' '}{t('Active')}</label>
             <div className="ml-auto flex gap-1">
-              <Button size="sm" variant="ghost" aria-label={`Move ${r.label} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</Button>
-              <Button size="sm" variant="ghost" aria-label={`Move ${r.label} down`} disabled={i === reasons.length - 1} onClick={() => move(i, 1)}>↓</Button>
-              <Button size="sm" variant="ghost" aria-label={`Delete ${r.label}`} onClick={() => { if (window.confirm(`Delete the reason "${r.label}"?`)) void run(() => deleteReason(r)); }}>✕</Button>
+              <Button size="sm" variant="ghost" aria-label={t('Move {label} up', { label: r.label })} disabled={i === 0} onClick={() => move(i, -1)}>↑</Button>
+              <Button size="sm" variant="ghost" aria-label={t('Move {label} down', { label: r.label })} disabled={i === reasons.length - 1} onClick={() => move(i, 1)}>↓</Button>
+              <Button size="sm" variant="ghost" aria-label={t('Delete {label}', { label: r.label })} onClick={() => { if (window.confirm(t('Delete the reason "{label}"?', { label: r.label }))) void run(() => deleteReason(r)); }}>✕</Button>
             </div>
           </li>
         ))}
@@ -108,8 +108,8 @@ function TagsEditor({ projectId, tags }: { projectId: string; tags: Tag[] }) {
               <Select aria-label={t('Tag colour')} value={tag.color} className="w-32 py-1 text-xs" onChange={(e) => run(() => updateTag(tag, { color: e.target.value }))}>
                 {TAG_COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
               </Select>
-              <Button size="sm" variant="ghost" className="ml-auto" aria-label={`Delete tag ${tag.name}`}
-                onClick={() => { if (window.confirm(`Delete the tag "${tag.name}"? It will be removed from all references.`)) void run(() => deleteTag(tag)); }}>✕</Button>
+              <Button size="sm" variant="ghost" className="ml-auto" aria-label={t('Delete tag {name}', { name: tag.name })}
+                onClick={() => { if (window.confirm(t('Delete the tag "{name}"? It will be removed from all references.', { name: tag.name }))) void run(() => deleteTag(tag)); }}>✕</Button>
             </li>
           ))}
         </ul>

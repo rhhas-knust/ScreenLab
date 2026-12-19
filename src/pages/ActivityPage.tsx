@@ -5,6 +5,7 @@ import { listActivity } from '../lib/api/activity';
 import { fmt, fmtDate, qk } from '../lib/hooks';
 import { friendlyError } from '../lib/errors';
 import { Alert, Button, Card, Select, Spinner } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const ACTIONS: Record<string, string> = {
   '': 'All activity', screening: 'Screening decisions', import: 'Imports', duplicates: 'Duplicates', tags: 'Tags',
@@ -25,11 +26,11 @@ export function ActivityPage() {
     <div className="mx-auto max-w-4xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Activity log</h1>
-          <p className="text-sm text-slate-600">An append-only record of what happened in this project. Screening changes also keep the previous decision.</p>
+          <h1 className="text-2xl font-semibold text-ink-900">{t('Activity log')}</h1>
+          <p className="text-sm text-slate-600">{t('An append-only record of what happened in this project. Screening changes also keep the previous decision.')}</p>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="act-filter" className="text-sm">Show</label>
+          <label htmlFor="act-filter" className="text-sm">{t('Show')}</label>
           <Select id="act-filter" value={action} onChange={(e) => { setAction(e.target.value); setPage(0); }} className="w-52">
             {Object.entries(ACTIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </Select>
@@ -37,7 +38,7 @@ export function ActivityPage() {
       </div>
       <Card className="mt-4">
         {q.error ? <div className="p-4"><Alert>{friendlyError(q.error)}</Alert></div> : !q.data ? <div className="p-4"><Spinner /></div> : q.data.rows.length === 0 ? (
-          <p className="p-4 text-sm text-slate-500">No activity recorded.</p>
+          <p className="p-4 text-sm text-slate-500">{t('No activity recorded.')}</p>
         ) : (
           <ol className="divide-y divide-slate-100">
             {q.data.rows.map((a) => (
@@ -59,11 +60,11 @@ export function ActivityPage() {
       </Card>
       {q.data && (
         <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-slate-600">{fmt(q.data.count)} entries</span>
+          <span className="text-slate-600">{t('{count} entries', { count: fmt(q.data.count) })}</span>
           <div className="flex items-center gap-2">
-            <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← Newer</Button>
+            <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('← Newer')}</Button>
             <span className="tabular-nums">{page + 1} / {pages}</span>
-            <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>Older →</Button>
+            <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('Older →')}</Button>
           </div>
         </div>
       )}

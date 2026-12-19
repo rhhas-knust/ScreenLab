@@ -26,6 +26,7 @@ import { AiSummaryCard } from './AiSummaryCard';
 import { useToast } from '../components/Toast';
 import { StatusBadge } from './StatusBadge';
 import { ShareResultsButton } from './ShareResultsDialog';
+import { t } from '../lib/i18n';
 
 export function ResponsesPage() {
   const { formId = '' } = useParams();
@@ -85,12 +86,12 @@ export function ResponsesPage() {
     }
   };
   const remove = async (id: string, n: number) => {
-    if (!window.confirm(`Delete response #${n}? This cannot be undone.`)) return;
+    if (!window.confirm(t('Delete response #{n}? This cannot be undone.', { n }))) return;
     try {
       await deleteResponse(id);
       await qc.invalidateQueries({ queryKey: rk.responses(formId) });
       await qc.invalidateQueries({ queryKey: rk.list });
-      toast('Response deleted');
+      toast(t('Response deleted'));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     }
@@ -99,32 +100,32 @@ export function ResponsesPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={`/research/${formId}`} className="text-sm text-slate-600 hover:underline">← Edit questionnaire</Link>
+        <Link to={`/research/${formId}`} className="text-sm text-slate-600 hover:underline">{t('← Edit questionnaire')}</Link>
         <span className="flex-1" />
         <StatusBadge status={project.status} />
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
           <h1 className="text-2xl font-semibold text-ink-900">{project.title}</h1>
-          <p className="text-sm text-slate-600" data-testid="rh-response-count">{fmt(responses.length)} response{responses.length === 1 ? '' : 's'}</p>
-          {setAside > 0 && <p className="text-xs text-slate-500" data-testid="rh-setaside-count">{setAside} set aside {includeSetAside ? '(included in this view)' : 'and left out of the analysis'}</p>}
+          <p className="text-sm text-slate-600" data-testid="rh-response-count">{t('{n} response{v}', { n: fmt(responses.length), v: responses.length === 1 ? '' : 's' })}</p>
+          {setAside > 0 && <p className="text-xs text-slate-500" data-testid="rh-setaside-count">{t('{setAside} set aside {v}', { setAside, v: includeSetAside ? t('(included in this view)') : t('and left out of the analysis') })}</p>}
         </div>
         <Link to={`/research/${formId}/report`} className={cx('inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50', !responses.length && 'pointer-events-none opacity-50')} aria-disabled={!responses.length}>
-          PDF report
+          {t('PDF report')}
         </Link>
-        <Button variant="secondary" onClick={wordReport} loading={makingDoc} disabled={!active.length} data-testid="rh-word-report">Word report</Button>
+        <Button variant="secondary" onClick={wordReport} loading={makingDoc} disabled={!active.length} data-testid="rh-word-report">{t('Word report')}</Button>
         <ShareResultsButton project={project} />
-        <Button onClick={exportCsv} disabled={!filtered.length}>Download CSV (Excel/SPSS){isFiltered ? ` · ${filtered.length} filtered` : ''}</Button>
-        <Button variant="ghost" onClick={() => rq.refetch()} loading={rq.isFetching}>Refresh</Button>
+        <Button onClick={exportCsv} disabled={!filtered.length}>{t('Download CSV (Excel/SPSS){v}', { v: isFiltered ? ` · ${filtered.length} filtered` : '' })}</Button>
+        <Button variant="ghost" onClick={() => rq.refetch()} loading={rq.isFetching}>{t('Refresh')}</Button>
       </div>
 
       {responses.length === 0 ? (
-        <EmptyState title="No responses yet">
-          {project.status === 'draft' ? 'Publish the questionnaire and share its link to start collecting responses.' : 'Share the link with respondents — answers appear here automatically.'}
+        <EmptyState title={t('No responses yet')}>
+          {project.status === 'draft' ? t('Publish the questionnaire and share its link to start collecting responses.') : t('Share the link with respondents — answers appear here automatically.')}
         </EmptyState>
       ) : (
         <>
-          <div role="tablist" aria-label="Responses view" className="flex gap-1 border-b border-slate-200">
+          <div role="tablist" aria-label={t('Responses view')} className="flex gap-1 border-b border-slate-200">
             {([['summary', 'Summary'], ['dashboard', 'Dashboard'], ['studio', 'Chart studio'], ['regression', 'Regression'], ['crosstab', 'Cross-tab'], ['coding', 'Code open answers'], ['clean', 'Clean & weight'], ['table', 'Individual responses'], ['connect', 'Connect']] as const).map(([k, label]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams(k === 'summary' ? {} : { view: k }, { replace: true })}
                 className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>
@@ -136,9 +137,9 @@ export function ResponsesPage() {
           {tab !== 'clean' && tab !== 'connect' && (weighting || setAside > 0) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-testid="rh-analysis-status">
               {weighting && (weighting.errors.length
-                ? <span className="text-amber-800">Weighting is on but cannot be applied: {weighting.errors[0]} <button type="button" className="underline" onClick={() => setParams({ view: 'clean' }, { replace: true })}>Fix it</button></span>
-                : <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-violet-900" data-testid="rh-weighted-status">Weighted results · design effect {weighting.deff} · effective n {Math.round(weighting.neff)}</span>)}
-              {setAside > 0 && <label className="flex items-center gap-1.5 text-slate-700"><input type="checkbox" checked={includeSetAside} onChange={(e) => setIncludeSetAside(e.target.checked)} /> Include the {setAside} set-aside response{setAside === 1 ? '' : 's'}</label>}
+                ? <span className="text-amber-800">{t('Weighting is on but cannot be applied:')}{' '}{weighting.errors[0]} <button type="button" className="underline" onClick={() => setParams({ view: 'clean' }, { replace: true })}>{t('Fix it')}</button></span>
+                : <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-violet-900" data-testid="rh-weighted-status">{t('Weighted results · design effect {deff} · effective n {neff}', { deff: weighting.deff, neff: Math.round(weighting.neff) })}</span>)}
+              {setAside > 0 && <label className="flex items-center gap-1.5 text-slate-700"><input type="checkbox" checked={includeSetAside} onChange={(e) => setIncludeSetAside(e.target.checked)} />{' '}{t('Include the')}{' '}{setAside}{' '}{t('set-aside response')}{setAside === 1 ? '' : 's'}</label>}
             </div>
           )}
           {tab === 'connect' ? (
@@ -160,20 +161,20 @@ export function ResponsesPage() {
           ) : tab === 'summary' && ov ? (
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat label="Responses" value={fmt(ov.responses)} />
-                <Stat label="Questions" value={fields.length} />
-                <Stat label="Avg. completion" value={`${ov.completion}%`} sub="share of questions answered" />
-                <Stat label="Collected" value={<span className="text-base">{fmtDate(ov.first, false)}</span>} sub={ov.last && ov.first?.slice(0, 10) !== ov.last.slice(0, 10) ? `to ${fmtDate(ov.last, false)}` : undefined} />
+                <Stat label={t('Responses')} value={fmt(ov.responses)} />
+                <Stat label={t('Questions')} value={fields.length} />
+                <Stat label={t('Avg. completion')} value={`${ov.completion}%`} sub={t('share of questions answered')} />
+                <Stat label={t('Collected')} value={<span className="text-base">{fmtDate(ov.first, false)}</span>} sub={ov.last && ov.first?.slice(0, 10) !== ov.last.slice(0, 10) ? t('to {last}', { last: fmtDate(ov.last, false) }) : undefined} />
               </div>
               {ov.perDay.length > 1 && (
                 <Card className="p-4">
-                  <h2 className="mb-2 text-sm font-semibold text-ink-900">Responses per day</h2>
+                  <h2 className="mb-2 text-sm font-semibold text-ink-900">{t('Responses per day')}</h2>
                   <PerDayChart days={ov.perDay} />
                 </Card>
               )}
               {quotas.length > 0 && (
                 <div data-testid="rh-quota-status"><Card className="p-4">
-                  <h2 className="mb-2 text-sm font-semibold text-ink-900">Quotas</h2>
+                  <h2 className="mb-2 text-sm font-semibold text-ink-900">{t('Quotas')}</h2>
                   <ul className="space-y-1 text-sm">
                     {quotas.map((q, i) => {
                       const f = fields.find((x) => x.id === q.field);
@@ -182,7 +183,7 @@ export function ResponsesPage() {
                         <li key={i} className="flex flex-wrap items-center gap-2">
                           <span className="min-w-0 flex-1">Q{f ? fields.indexOf(f) + 1 : '?'} = “{q.value}”</span>
                           <span className="tabular-nums">{n} / {q.limit}</span>
-                          {n >= q.limit && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">full</span>}
+                          {n >= q.limit && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{t('full')}</span>}
                         </li>
                       );
                     })}
@@ -196,7 +197,7 @@ export function ResponsesPage() {
             </div>
           ) : (
           <>
-          <div className="mb-3 flex items-center gap-1" role="group" aria-label="Show responses as">
+          <div className="mb-3 flex items-center gap-1" role="group" aria-label={t('Show responses as')}>
             {([['table', 'Table'], ['one', 'One at a time']] as const).map(([k, l]) => (
               <button key={k} type="button" aria-pressed={(params.get('one') != null) === (k === 'one')} data-testid={`rh-show-${k}`}
                 onClick={() => setParams((p) => { const n = new URLSearchParams(p); if (k === 'one') n.set('one', '1'); else n.delete('one'); return n; }, { replace: true })}
@@ -213,9 +214,9 @@ export function ResponsesPage() {
               <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
                 <tr>
                   <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2 whitespace-nowrap">Submitted</th>
+                  <th className="px-3 py-2 whitespace-nowrap">{t('Submitted')}</th>
                   {fields.map((f) => <th key={f.id} className="max-w-[16rem] px-3 py-2">{f.label}</th>)}
-                  <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
+                  <th className="px-3 py-2"><span className="sr-only">{t('Actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -224,7 +225,7 @@ export function ResponsesPage() {
                     <td className="px-3 py-2 text-slate-500 tabular-nums">{num.get(r.id)}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-slate-600">{fmtDate(r.submitted_at)}</td>
                     {fields.map((f) => <td key={f.id} className="max-w-[16rem] px-3 py-2 break-words">{isFileAnswer(r.answers[f.id]) ? <FileLink path={r.answers[f.id] as unknown as { file: string }} name={answerText(r.answers[f.id])} /> : answerText(r.answers[f.id]) || <span className="text-slate-300">—</span>}</td>)}
-                    <td className="px-3 py-2"><Button size="sm" variant="ghost" className="text-rose-700" onClick={() => remove(r.id, num.get(r.id)!)} aria-label={`Delete response ${num.get(r.id)}`}>Delete</Button></td>
+                    <td className="px-3 py-2"><Button size="sm" variant="ghost" className="text-rose-700" onClick={() => remove(r.id, num.get(r.id)!)} aria-label={t('Delete response {id}', { id: num.get(r.id) })}>{t('Delete')}</Button></td>
                   </tr>
                 ))}
               </tbody>
@@ -235,7 +236,7 @@ export function ResponsesPage() {
           )}
         </>
       )}
-      <p className="text-xs text-slate-500">Statistics are calculated from {isFiltered ? 'the filtered' : 'all'} responses. SD is the sample standard deviation. The CSV opens in Excel, SPSS, Stata or R; Chart studio also downloads MATLAB, R, SPSS and Stata scripts.</p>
+      <p className="text-xs text-slate-500">{t('Statistics are calculated from {v} responses. SD is the sample standard deviation. The CSV opens in Excel, SPSS, Stata or R; Chart studio also downloads MATLAB, R, SPSS and Stata scripts.', { v: isFiltered ? t('the filtered') : t('all') })}</p>
     </div>
   );
 }
@@ -249,24 +250,24 @@ function FilterBar({ fields, filters, onChange, matched, total }: { fields: RhFi
   const label = (id: string) => { const x = fields.find((y) => y.id === id); return x ? `Q${fields.indexOf(x) + 1}` : '?'; };
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 p-2 text-sm" data-testid="rh-filters">
-      <span className="font-medium text-slate-700">Filter:</span>
+      <span className="font-medium text-slate-700">{t('Filter:')}</span>
       {filters.map((x, i) => (
         <span key={i} className="inline-flex items-center gap-1 rounded-full bg-ink-900 px-2.5 py-0.5 text-xs text-white">
           {label(x.field)} = {x.value}
-          <button type="button" aria-label="Remove filter" onClick={() => onChange(filters.filter((_, j) => j !== i))}>×</button>
+          <button type="button" aria-label={t('Remove filter')} onClick={() => onChange(filters.filter((_, j) => j !== i))}>×</button>
         </span>
       ))}
-      <Select aria-label="Filter question" className="h-8 w-auto max-w-[14rem] py-1 text-sm" value={fid} onChange={(e) => setFid(e.target.value)}>
+      <Select aria-label={t('Filter question')} className="h-8 w-auto max-w-[14rem] py-1 text-sm" value={fid} onChange={(e) => setFid(e.target.value)}>
         <option value="">+ Add a filter…</option>
         {usable.map((x) => <option key={x.id} value={x.id}>Q{fields.indexOf(x) + 1}. {x.label.slice(0, 50)}</option>)}
       </Select>
       {f && (
-        <Select aria-label="Filter answer" className="h-8 w-auto max-w-[12rem] py-1 text-sm" value="" onChange={(e) => { if (e.target.value) { onChange([...filters, { field: f.id, value: e.target.value }]); setFid(''); } }}>
+        <Select aria-label={t('Filter answer')} className="h-8 w-auto max-w-[12rem] py-1 text-sm" value="" onChange={(e) => { if (e.target.value) { onChange([...filters, { field: f.id, value: e.target.value }]); setFid(''); } }}>
           <option value="">…is</option>
           {categories(f).map((c) => <option key={c} value={c}>{c}</option>)}
         </Select>
       )}
-      {filters.length > 0 && <span className="text-slate-600" data-testid="rh-filter-count">{matched} of {total} responses</span>}
+      {filters.length > 0 && <span className="text-slate-600" data-testid="rh-filter-count">{t('{matched} of {total} responses', { matched, total })}</span>}
     </div>
   );
 }
@@ -289,19 +290,19 @@ function ResponseReader({ responses, fields, num, position, onMove, onDelete }: 
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [at, total, onMove]);
-  if (!r) return <EmptyState title="No responses match">Change or clear the filter to see responses.</EmptyState>;
+  if (!r) return <EmptyState title={t('No responses match')}>{t('Change or clear the filter to see responses.')}</EmptyState>;
   return (
     <Card className="p-4">
       <div className="space-y-4" data-testid="rh-reader">
         <div className="flex flex-wrap items-center gap-2">
           <div>
-            <h2 className="font-semibold text-ink-900">Response #{num.get(r.id)}</h2>
-            <p className="text-xs text-slate-500">Submitted {fmtDate(r.submitted_at)}</p>
+            <h2 className="font-semibold text-ink-900">{t('Response #{id}', { id: num.get(r.id) })}</h2>
+            <p className="text-xs text-slate-500">{t('Submitted {submitted_at}', { submitted_at: fmtDate(r.submitted_at) })}</p>
           </div>
           <span className="flex-1" />
-          <Button size="sm" variant="secondary" disabled={at <= 1} onClick={() => onMove(at - 1)} data-testid="rh-prev">← Previous</Button>
-          <span className="min-w-20 text-center text-sm text-slate-600 tabular-nums" data-testid="rh-position">{at} of {total}</span>
-          <Button size="sm" variant="secondary" disabled={at >= total} onClick={() => onMove(at + 1)} data-testid="rh-next">Next →</Button>
+          <Button size="sm" variant="secondary" disabled={at <= 1} onClick={() => onMove(at - 1)} data-testid="rh-prev">{t('← Previous')}</Button>
+          <span className="min-w-20 text-center text-sm text-slate-600 tabular-nums" data-testid="rh-position">{t('{at} of {total}', { at, total })}</span>
+          <Button size="sm" variant="secondary" disabled={at >= total} onClick={() => onMove(at + 1)} data-testid="rh-next">{t('Next →')}</Button>
         </div>
         <dl className="divide-y divide-slate-100">
           {fields.map((f, i) => {
@@ -310,15 +311,15 @@ function ResponseReader({ responses, fields, num, position, onMove, onDelete }: 
               <div key={f.id} className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
                 <dt className="text-sm text-slate-600"><span className="text-slate-400">Q{i + 1}.</span> {f.label}</dt>
                 <dd className="text-sm break-words whitespace-pre-wrap text-slate-900">
-                  {isFileAnswer(v) ? <FileLink path={v as unknown as { file: string }} name={answerText(v)} /> : answerText(v) || <span className="text-slate-300">No answer</span>}
+                  {isFileAnswer(v) ? <FileLink path={v as unknown as { file: string }} name={answerText(v)} /> : answerText(v) || <span className="text-slate-300">{t('No answer')}</span>}
                 </dd>
               </div>
             );
           })}
         </dl>
         <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-          <p className="text-xs text-slate-500">Tip: use the ← and → keys to move between responses.</p>
-          <Button size="sm" variant="ghost" className="text-rose-700" onClick={() => onDelete(r.id)}>Delete this response</Button>
+          <p className="text-xs text-slate-500">{t('Tip: use the ← and → keys to move between responses.')}</p>
+          <Button size="sm" variant="ghost" className="text-rose-700" onClick={() => onDelete(r.id)}>{t('Delete this response')}</Button>
         </div>
       </div>
     </Card>

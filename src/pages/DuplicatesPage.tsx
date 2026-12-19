@@ -8,6 +8,7 @@ import { BIB_FIELDS, type BibField, type Reference } from '../lib/types';
 import { Alert, Button, Card, Modal, ProgressBar, Spinner, cx } from '../components/ui';
 import { DecisionBadge } from '../components/Decision';
 import { useToast } from '../components/Toast';
+import { t, tx } from '../lib/i18n';
 
 const MATCH_LABEL: Record<string, string> = {
   doi: 'Same DOI', pmid: 'Same PMID', title_year: 'Same title + year', fuzzy_title: 'Similar title', manual: 'Manual',
@@ -33,8 +34,8 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
     setBusy(action);
     try {
       await resolveGroup(group.id, action, action === 'keep_all' ? undefined : primary, action === 'merge' ? merged : undefined);
-      toast(action === 'keep_all' ? 'Kept all records' : action === 'mark' ? 'Marked as duplicates' : 'Records merged', {
-        action: { label: 'Undo', onClick: () => { void reopenGroup(group.id).then(onChanged); } },
+      toast(action === 'keep_all' ? t('Kept all records') : action === 'mark' ? t('Marked as duplicates') : t('Records merged'), {
+        action: { label: t('Undo'), onClick: () => { void reopenGroup(group.id).then(onChanged); } },
       });
       setMergeOpen(false);
       onChanged();
@@ -52,7 +53,7 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
     <Card className="p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">{MATCH_LABEL[group.match_type]}{group.match_type === 'fuzzy_title' && group.match_score ? ` (${Math.round(group.match_score * 100)}%)` : ''}</span>
-        <span className="text-slate-600">{members.length} records</span>
+        <span className="text-slate-600">{t('{n} records', { n: members.length })}</span>
         {group.status === 'resolved' && <span className="text-xs text-slate-600">· {RES_LABEL[group.resolution ?? '']} {fmtDate(group.resolved_at)}</span>}
       </div>
       <div className="overflow-x-auto">
@@ -65,12 +66,12 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
                   {group.status === 'open' ? (
                     <label className="flex items-center gap-1 text-sm font-medium">
                       <input type="radio" name={`primary-${group.id}`} checked={primary === m.id} onChange={() => setPrimary(m.id)} />
-                      Keep this record{m.id === suggested ? ' (most complete)' : ''}
+                      {t('Keep this record')}{m.id === suggested ? ' ' + t('(most complete)') : ''}
                     </label>
                   ) : (
-                    <span className="text-sm font-medium">{m.duplicate_status === 'kept' ? '✓ Kept' : m.duplicate_status === 'merged' ? '⧉ Merged' : m.duplicate_status === 'duplicate' ? '⧉ Duplicate' : m.duplicate_status}</span>
+                    <span className="text-sm font-medium">{m.duplicate_status === 'kept' ? t('✓ Kept') : m.duplicate_status === 'merged' ? t('⧉ Merged') : m.duplicate_status === 'duplicate' ? t('⧉ Duplicate') : m.duplicate_status}</span>
                   )}
-                  <div className="font-normal text-slate-500">#{m.seq} · <Link className="underline" to={`/p/${projectId}/screening?ref=${m.id}&dup=all`}>open</Link></div>
+                  <div className="font-normal text-slate-500">#{m.seq} · <Link className="underline" to={`/p/${projectId}/screening?ref=${m.id}&dup=all`}>{t('open')}</Link></div>
                 </th>
               ))}
             </tr>
@@ -78,7 +79,7 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
           <tbody>
             {fields.map((f) => (
               <tr key={f} className={cx('border-t border-slate-100 align-top', differs(f) && 'bg-amber-50/60')}>
-                <th scope="row" className="p-1.5 font-medium text-slate-600">{FIELD_LABEL[f]}{differs(f) && <span className="sr-only"> (differs)</span>}</th>
+                <th scope="row" className="p-1.5 font-medium text-slate-600">{FIELD_LABEL[f]}{differs(f) && <span className="sr-only">{' '}{t('(differs)')}</span>}</th>
                 {members.map((m) => (
                   <td key={m.id} className={cx('p-1.5', f === 'abstract' && 'max-w-xs')}>
                     {f === 'abstract' ? <span className="line-clamp-4">{m.abstract ?? '—'}</span> : (m[f] ?? '—')}
@@ -87,7 +88,7 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
               </tr>
             ))}
             <tr className="border-t border-slate-100 align-top">
-              <th scope="row" className="p-1.5 font-medium text-slate-600">Decision</th>
+              <th scope="row" className="p-1.5 font-medium text-slate-600">{t('Decision')}</th>
               {members.map((m) => <td key={m.id} className="p-1.5"><DecisionBadge decision={m.title_abstract_decision} reason={m.title_abstract_exclusion_reason} /></td>)}
             </tr>
           </tbody>
@@ -96,21 +97,21 @@ function GroupCard({ group, projectId, onChanged }: { group: GroupWithMembers; p
       <div className="mt-3 flex flex-wrap gap-2">
         {group.status === 'open' ? (
           <>
-            <Button size="sm" variant="primary" onClick={() => setMergeOpen(true)} disabled={!!busy}>Merge…</Button>
-            <Button size="sm" onClick={() => act('mark')} loading={busy === 'mark'} disabled={!!busy}>Mark others as duplicate</Button>
-            <Button size="sm" variant="ghost" onClick={() => act('keep_all')} loading={busy === 'keep_all'} disabled={!!busy}>Keep both — not duplicates</Button>
+            <Button size="sm" variant="primary" onClick={() => setMergeOpen(true)} disabled={!!busy}>{t('Merge…')}</Button>
+            <Button size="sm" onClick={() => act('mark')} loading={busy === 'mark'} disabled={!!busy}>{t('Mark others as duplicate')}</Button>
+            <Button size="sm" variant="ghost" onClick={() => act('keep_all')} loading={busy === 'keep_all'} disabled={!!busy}>{t('Keep both — not duplicates')}</Button>
           </>
         ) : (
-          <Button size="sm" onClick={async () => { try { await reopenGroup(group.id); onChanged(); } catch (e) { toast(friendlyError(e), { kind: 'error' }); } }}>Reopen (undo resolution)</Button>
+          <Button size="sm" onClick={async () => { try { await reopenGroup(group.id); onChanged(); } catch (e) { toast(friendlyError(e), { kind: 'error' }); } }}>{t('Reopen (undo resolution)')}</Button>
         )}
       </div>
-      <Modal open={mergeOpen} onClose={() => setMergeOpen(false)} title="Merge duplicate records" size="lg"
-        footer={<><Button onClick={() => setMergeOpen(false)}>Cancel</Button><Button variant="primary" loading={busy === 'merge'} onClick={() => act('merge')}>Merge records</Button></>}>
+      <Modal open={mergeOpen} onClose={() => setMergeOpen(false)} title={t('Merge duplicate records')} size="lg"
+        footer={<><Button onClick={() => setMergeOpen(false)}>{t('Cancel')}</Button><Button variant="primary" loading={busy === 'merge'} onClick={() => act('merge')}>{t('Merge records')}</Button></>}>
         <div className="space-y-3 text-sm">
-          <p>The kept record (#{primaryRef?.seq}) keeps its screening decisions. Empty fields are filled from the other record(s), and the longest abstract/author list/keywords are used. The other record(s) are marked <em>merged</em> and removed from screening — they are not deleted, and a full snapshot is kept so the merge can be undone.</p>
-          {Object.keys(merged).length === 0 ? <Alert kind="info">The kept record is already the most complete — no fields will change.</Alert> : (
+          <p>{tx('The kept record (#{seq}) keeps its screening decisions. Empty fields are filled from the other record(s), and the longest abstract/author list/keywords are used. The other record(s) are marked {b} and removed from screening — they are not deleted, and a full snapshot is kept so the merge can be undone.', { seq: primaryRef?.seq, b: <em>{t('merged')}</em> })}</p>
+          {Object.keys(merged).length === 0 ? <Alert kind="info">{t('The kept record is already the most complete — no fields will change.')}</Alert> : (
             <table className="w-full text-xs">
-              <thead><tr className="text-left text-slate-500"><th className="py-1">Field</th><th>Current</th><th>After merge</th></tr></thead>
+              <thead><tr className="text-left text-slate-500"><th className="py-1">{t('Field')}</th><th>{t('Current')}</th><th>{t('After merge')}</th></tr></thead>
               <tbody>
                 {Object.entries(merged).map(([k, v]) => (
                   <tr key={k} className="border-t border-slate-100 align-top">
@@ -150,7 +151,7 @@ export function DuplicatesPage() {
     setScan({ done: 0, total: 0 });
     try {
       const r = await detectAllDuplicates(projectId, (done, total) => setScan({ done, total }));
-      toast(r.groups ? `Found ${fmt(r.records)} records in ${fmt(r.groups)} duplicate group(s)` : 'No new duplicates found');
+      toast(r.groups ? t('Found {records} records in {groups} duplicate group(s)', { records: fmt(r.records), groups: fmt(r.groups) }) : t('No new duplicates found'));
       refresh();
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
@@ -164,35 +165,35 @@ export function DuplicatesPage() {
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Duplicates</h1>
+          <h1 className="text-2xl font-semibold text-ink-900">{t('Duplicates')}</h1>
           <p className="max-w-2xl text-sm text-slate-600">
-            Detected by exact DOI, exact PMID, normalised title + year, and fuzzy title similarity. Nothing is deleted automatically — you decide.
-            {stats && <> Removed so far: <strong>{fmt(stats.duplicates_removed)}</strong>. Possible duplicates to review: <strong>{fmt(stats.possible_duplicates)}</strong>.</>}
+            {t('Detected by exact DOI, exact PMID, normalised title + year, and fuzzy title similarity. Nothing is deleted automatically — you decide.')}
+            {stats && <>{' '}{tx('Removed so far: {b}. Possible duplicates to review: {b2}.', { b: <strong>{fmt(stats.duplicates_removed)}</strong>, b2: <strong>{fmt(stats.possible_duplicates)}</strong> })}</>}
           </p>
         </div>
-        <Button onClick={runScan} loading={!!scan} disabled={!!scan}>Scan all records for duplicates</Button>
+        <Button onClick={runScan} loading={!!scan} disabled={!!scan}>{t('Scan all records for duplicates')}</Button>
       </div>
       {scan && scan.total > 0 && (
-        <div className="mt-3 max-w-md text-sm"><p className="tabular-nums">Checking {fmt(scan.done)} / {fmt(scan.total)}…</p><ProgressBar value={scan.done} max={scan.total} /></div>
+        <div className="mt-3 max-w-md text-sm"><p className="tabular-nums">{t('Checking {done} / {total}…', { done: fmt(scan.done), total: fmt(scan.total) })}</p><ProgressBar value={scan.done} max={scan.total} /></div>
       )}
       <div className="mt-4 flex gap-1" role="tablist">
-        {(['open', 'resolved'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => { setTab(t); setPage(0); }}
-            className={cx('rounded-md px-3 py-1.5 text-sm font-medium', tab === t ? 'bg-ink-900 text-white' : 'text-ink-800 hover:bg-ink-50')}>
-            {t === 'open' ? 'To review' : 'Resolved'}
+        {(['open', 'resolved'] as const).map((tb) => (
+          <button key={tb} role="tab" aria-selected={tab === tb} type="button" onClick={() => { setTab(tb); setPage(0); }}
+            className={cx('rounded-md px-3 py-1.5 text-sm font-medium', tab === tb ? 'bg-ink-900 text-white' : 'text-ink-800 hover:bg-ink-50')}>
+            {tb === 'open' ? t('To review') : t('Resolved')}
           </button>
         ))}
       </div>
       <div className="mt-4 space-y-4">
         {q.error ? <Alert>{friendlyError(q.error)}</Alert> : !q.data ? <Spinner /> : q.data.groups.length === 0 ? (
-          <Card className="p-6 text-center text-sm text-slate-600">{tab === 'open' ? 'No possible duplicates to review.' : 'No resolved duplicate groups yet.'}</Card>
+          <Card className="p-6 text-center text-sm text-slate-600">{tab === 'open' ? t('No possible duplicates to review.') : t('No resolved duplicate groups yet.')}</Card>
         ) : q.data.groups.map((g) => <GroupCard key={g.id} group={g} projectId={projectId} onChanged={refresh} />)}
       </div>
       {q.data && q.data.count > 10 && (
         <div className="mt-4 flex items-center justify-end gap-2 text-sm">
-          <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← Previous</Button>
-          <span className="tabular-nums">{page + 1} / {pages} ({fmt(q.data.count)} groups)</span>
-          <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>Next →</Button>
+          <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('← Previous')}</Button>
+          <span className="tabular-nums">{t('{v} / {pages} ({count} groups)', { v: page + 1, pages, count: fmt(q.data.count) })}</span>
+          <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('Next →')}</Button>
         </div>
       )}
     </div>

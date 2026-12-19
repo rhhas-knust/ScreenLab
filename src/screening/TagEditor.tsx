@@ -17,31 +17,31 @@ export function TagEditor({ reference, tags, projectId, onChange }: {
   const qc = useQueryClient();
   const toast = useToast();
   const applied = new Set(reference.tag_names ?? []);
-  const byName = new Map(tags.map((t) => [t.name.toLowerCase(), t]));
-  const suggestions = tags.filter((t) => !applied.has(t.name) && (!text || t.name.toLowerCase().includes(text.toLowerCase()))).slice(0, 8);
+  const byName = new Map(tags.map((tag) => [tag.name.toLowerCase(), tag]));
+  const suggestions = tags.filter((tag) => !applied.has(tag.name) && (!text || tag.name.toLowerCase().includes(text.toLowerCase()))).slice(0, 8);
 
-  const apply = async (t: Tag) => {
-    const next = [...applied, t.name].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  const apply = async (tag: Tag) => {
+    const next = [...applied, tag.name].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
     onChange(next);
     try {
-      await addTagToReference(projectId, reference.id, t, reference.title);
+      await addTagToReference(projectId, reference.id, tag, reference.title);
       qc.invalidateQueries({ queryKey: qk.refs(projectId) });
     } catch (e) {
       onChange([...applied]);
-      toast(`Tag not saved: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Tag not saved: {e}', { e: friendlyError(e) }), { kind: 'error' });
     }
   };
 
   const remove = async (name: string) => {
-    const t = byName.get(name.toLowerCase());
-    if (!t) return;
+    const tag = byName.get(name.toLowerCase());
+    if (!tag) return;
     onChange([...applied].filter((x) => x !== name));
     try {
-      await removeTagFromReference(projectId, reference.id, t, reference.title);
+      await removeTagFromReference(projectId, reference.id, tag, reference.title);
       qc.invalidateQueries({ queryKey: qk.refs(projectId) });
     } catch (e) {
       onChange([...applied]);
-      toast(`Tag not removed: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Tag not removed: {e}', { e: friendlyError(e) }), { kind: 'error' });
     }
   };
 
@@ -50,15 +50,15 @@ export function TagEditor({ reference, tags, projectId, onChange }: {
     if (!name) return;
     setBusy(true);
     try {
-      let t = byName.get(name.toLowerCase());
-      if (!t) {
-        t = await createTag(projectId, name);
+      let tag = byName.get(name.toLowerCase());
+      if (!tag) {
+        tag = await createTag(projectId, name);
         await qc.invalidateQueries({ queryKey: qk.tags(projectId) });
       }
-      if (!applied.has(t.name)) await apply(t);
+      if (!applied.has(tag.name)) await apply(tag);
       setText('');
     } catch (e) {
-      toast(`Could not create tag: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Could not create tag: {e}', { e: friendlyError(e) }), { kind: 'error' });
     } finally {
       setBusy(false);
     }

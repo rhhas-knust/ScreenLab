@@ -12,7 +12,7 @@ import { t } from '../lib/i18n';
 export function Stars({ n, className }: { n: number | null; className?: string }) {
   if (!n) return null;
   return (
-    <span className={cx('whitespace-nowrap text-[11px] tracking-tight text-amber-600', className)} role="img" aria-label={`Predicted relevance ${n} of 5`} title={`Predicted relevance ${n} of 5 (a guide, not a decision)`}>
+    <span className={cx('whitespace-nowrap text-[11px] tracking-tight text-amber-600', className)} role="img" aria-label={t('Predicted relevance {n} of 5', { n })} title={t('Predicted relevance {n} of 5 (a guide, not a decision)', { n })}>
       {'★'.repeat(n)}<span className="text-slate-300">{'★'.repeat(5 - n)}</span>
     </span>
   );
@@ -47,8 +47,7 @@ export function RelevancePanel({ projectId, stage, filters, setFilters, sort, se
     <div className="space-y-1.5 border-b border-slate-200 pb-2" data-testid="relevance-panel">
       <div className="text-xs font-semibold text-ink-900">{t('Predicted relevance')}</div>
       <p className="text-xs text-slate-600">
-        Learns from the included and excluded records at this stage (at least {MIN_EACH} of each) and rates the rest 1–5 stars, so likely includes come first.
-        A guide for ordering only: every decision is still yours. Update it as you screen.
+        {t('Learns from the included and excluded records at this stage (at least')}{' '}{MIN_EACH}{' '}{t('of each) and rates the rest 1–5 stars, so likely includes come first. A guide for ordering only: every decision is still yours. Update it as you screen.')}
       </p>
       <div className="flex flex-wrap items-center gap-1">
         <Button size="sm" variant="secondary" onClick={() => void run()} loading={busy} data-testid="relevance-run">{t('★ Rate records')}</Button>

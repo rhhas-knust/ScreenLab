@@ -3,6 +3,7 @@ import { getAiDisclosure, mk, type AiDisclosure } from '../lib/api/methods';
 import { fmt, fmtDate } from '../lib/hooks';
 import { Button, Card, EmptyState, Spinner, Stat } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t, tn } from '../lib/i18n';
 
 const STAGE = { title_abstract: 'title/abstract', full_text: 'full-text' } as const;
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
@@ -28,29 +29,29 @@ export function AiUse({ projectId }: { projectId: string }) {
   const q = useQuery({ queryKey: mk.ai(projectId), queryFn: () => getAiDisclosure(projectId) });
   if (q.isLoading || !q.data) return <div className="p-6"><Spinner /></div>;
   const d = q.data;
-  if (!d.suggestions) return <EmptyState title="No AI suggestions in this project">Nothing to disclose: no AI suggestions were used.</EmptyState>;
+  if (!d.suggestions) return <EmptyState title={t('No AI suggestions in this project')}>{t('Nothing to disclose: no AI suggestions were used.')}</EmptyState>;
   const text = disclosureText(d);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Select the text and copy it manually', { kind: 'error' }); }
+    try { await navigator.clipboard.writeText(text); toast(t('Copied')); } catch { toast(t('Select the text and copy it manually'), { kind: 'error' }); }
   };
   return (
     <div className="space-y-4" data-testid="ai-use">
       <div>
-        <h2 className="font-semibold text-ink-900">AI use</h2>
-        <p className="text-sm text-slate-600">Calculated from every AI suggestion stored in this project and the human decisions recorded for the same records.</p>
+        <h2 className="font-semibold text-ink-900">{t('AI use')}</h2>
+        <p className="text-sm text-slate-600">{t('Calculated from every AI suggestion stored in this project and the human decisions recorded for the same records.')}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Records with a suggestion" value={fmt(d.records)} />
-        <Stat label="Suggestions stored" value={fmt(d.suggestions)} />
-        <Stat label="Human decisions in ScreenLab" value={fmt(d.human_decisions)} sub={`${d.reviewers} reviewer${d.reviewers === 1 ? '' : 's'}`} />
-        <Stat label="Decisions imported" value={fmt(d.imported_decisions)} sub="e.g. from Rayyan" tone="muted" />
+        <Stat label={t('Records with a suggestion')} value={fmt(d.records)} />
+        <Stat label={t('Suggestions stored')} value={fmt(d.suggestions)} />
+        <Stat label={t('Human decisions in ScreenLab')} value={fmt(d.human_decisions)} sub={tn(d.reviewers, '{reviewers} reviewer', '{reviewers} reviewers', { reviewers: d.reviewers })} />
+        <Stat label={t('Decisions imported')} value={fmt(d.imported_decisions)} sub={t('e.g. from Rayyan')} tone="muted" />
       </div>
 
       <Card className="overflow-x-auto p-4">
-        <h3 className="mb-2 text-sm font-semibold text-ink-900">Agreement between suggestion and final human decision</h3>
+        <h3 className="mb-2 text-sm font-semibold text-ink-900">{t('Agreement between suggestion and final human decision')}</h3>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <thead className="text-xs text-slate-500">
-            <tr><th className="py-1">Stage</th><th>Records</th><th>Compared</th><th>Agreed</th><th>AI include → human exclude</th><th>AI exclude → human include</th><th>AI unsure</th></tr>
+            <tr><th className="py-1">{t('Stage')}</th><th>{t('Records')}</th><th>{t('Compared')}</th><th>{t('Agreed')}</th><th>{t('AI include → human exclude')}</th><th>{t('AI exclude → human include')}</th><th>{t('AI unsure')}</th></tr>
           </thead>
           <tbody className="tabular-nums">
             {d.agreement.map((a) => (
@@ -66,13 +67,13 @@ export function AiUse({ projectId }: { projectId: string }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-slate-500">Compared = records with an include/exclude suggestion and an include/exclude decision. Latest suggestion per record and stage.</p>
+        <p className="mt-2 text-xs text-slate-500">{t('Compared = records with an include/exclude suggestion and an include/exclude decision. Latest suggestion per record and stage.')}</p>
       </Card>
 
       <Card className="overflow-x-auto p-4">
-        <h3 className="mb-2 text-sm font-semibold text-ink-900">Models and sources</h3>
+        <h3 className="mb-2 text-sm font-semibold text-ink-900">{t('Models and sources')}</h3>
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500"><tr><th className="py-1">Model</th><th>Stage</th><th>Read</th><th className="text-right">Suggestions</th></tr></thead>
+          <thead className="text-xs text-slate-500"><tr><th className="py-1">{t('Model')}</th><th>{t('Stage')}</th><th>{t('Read')}</th><th className="text-right">{t('Suggestions')}</th></tr></thead>
           <tbody>
             {d.by_model.map((m, i) => (
               <tr key={i} className="border-t border-slate-100">
@@ -86,11 +87,11 @@ export function AiUse({ projectId }: { projectId: string }) {
 
       <Card className="space-y-2 p-4">
         <div className="flex items-center gap-2">
-          <h3 className="flex-1 text-sm font-semibold text-ink-900">Draft text for your methods section</h3>
-          <Button size="sm" variant="secondary" onClick={copy}>Copy</Button>
+          <h3 className="flex-1 text-sm font-semibold text-ink-900">{t('Draft text for your methods section')}</h3>
+          <Button size="sm" variant="secondary" onClick={copy}>{t('Copy')}</Button>
         </div>
         <p className="text-sm leading-relaxed text-slate-800" data-testid="ai-disclosure-text">{text}</p>
-        <p className="text-xs text-slate-500">Built from the counts above. Edit it to match your study, and name the tool and version as your guidelines require.</p>
+        <p className="text-xs text-slate-500">{t('Built from the counts above. Edit it to match your study, and name the tool and version as your guidelines require.')}</p>
       </Card>
     </div>
   );

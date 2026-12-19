@@ -75,7 +75,7 @@ export function SyncIndicator() {
             {tx('Every screening decision and note is stored on this device first, then sent to the ScreenLab database. “Saved” means the server has confirmed {all} of your changes.', { all: <em>{t('all')}</em> })}
           </p>
           <ul className="space-y-1">
-            <li><strong>{t('Connection:')}</strong> {online ? 'Online' : 'Offline'}</li>
+            <li><strong>{t('Connection:')}</strong> {online ? t('Online') : t('Offline')}</li>
             <li><strong>{t('Waiting to sync:')}</strong> {n}</li>
             <li><strong>{t('Failed:')}</strong> {s.failed.length}</li>
             {s.lastSavedAt && <li><strong>{t('Last confirmed save:')}</strong> {fmtDate(new Date(s.lastSavedAt).toISOString())}</li>}
@@ -86,7 +86,7 @@ export function SyncIndicator() {
               {[...s.pending.map((p) => ({ p, failed: false })), ...s.failed.map((p) => ({ p, failed: true }))].map(({ p, failed }) => (
                 <li key={p.id} className={failed ? 'text-rose-800' : ''}>
                   {failed ? '✕ ' : '◌ '}
-                  {p.kind === 'decision' ? `${p.decision ?? 'clear'}${p.reason ? ` (${p.reason})` : ''}` : 'note / field update'} —{' '}
+                  {p.kind === 'decision' ? `${p.decision ?? 'clear'}${p.reason ? ` (${p.reason})` : ''}` : t('note / field update')} —{' '}
                   {(p.title ?? 'Untitled').slice(0, 70)}
                   {p.lastError ? ` — ${p.lastError}` : ''}
                 </li>

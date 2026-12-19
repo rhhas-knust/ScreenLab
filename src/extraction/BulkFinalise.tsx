@@ -5,6 +5,7 @@ import { agreedFinal, MODULES, type ExtractionData, type ExtractionForm, type Mo
 import { friendlyError } from '../lib/errors';
 import { Button, Card, ProgressBar } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t, tn, tx } from '../lib/i18n';
 
 /**
  * Save the agreed final for every study at once where it is already settled:
@@ -53,9 +54,9 @@ export function BulkFinalise({ kind, projectId, form, progress, reviewers, onSho
         await saveFinal(projectId, r.id, r.data, kind);
         setBusy({ done: ++done, total: plan.ready.length });
       }
-      toast(`Saved the agreed final ${M.noun} for ${done} stud${done === 1 ? 'y' : 'ies'}`);
+      toast(tn(done, 'Saved the agreed final {noun} for {done} study', 'Saved the agreed final {noun} for {done} studies', { noun: M.noun, done }));
     } catch (e) {
-      toast(`${friendlyError(e)} (${done} saved before the error)`, { kind: 'error' });
+      toast(t('{e} ({done} saved before the error)', { e: friendlyError(e), done }), { kind: 'error' });
     } finally {
       await Promise.all([qc.invalidateQueries({ queryKey: xk.progress(projectId, kind) }), qc.invalidateQueries({ queryKey: xk.all(projectId, kind) }), qc.invalidateQueries({ queryKey: ['extraction', kind, 'ref'] })]);
       setBusy(null);
@@ -67,32 +68,27 @@ export function BulkFinalise({ kind, projectId, form, progress, reviewers, onSho
     <Card className="border-lens-200 bg-lens-50/60 p-4">
       <div className="space-y-2 text-sm" data-testid="bulk-finalise">
         <p className="font-semibold text-ink-900">
-          {plan.ready.length
-            ? `${plan.ready.length} stud${plan.ready.length === 1 ? 'y is' : 'ies are'} ready for the agreed final ${M.noun}`
-            : `No study is ready to finalise in one go`}
+          {plan.ready.length ? tn(plan.ready.length, '{n} study is ready for the agreed final {noun}', '{n} studies are ready for the agreed final {noun}', { noun: M.noun }) : t('No study is ready to finalise in one go')}
         </p>
         <p className="text-slate-700">
-          {!plan.ready.length ? (reviewers >= 2 && !single ? `A study is ready once two reviewers have completed it with the same answers.` : '')
-            : reviewers >= 2 && !single
-              ? `Every completed ${M.noun} for ${plan.ready.length === 1 ? 'it' : 'these'} gives the same answers, so the agreed final is those answers.`
-              : `The completed ${M.noun} becomes the agreed final for each study.`}
-          {plan.disagree > 0 && <> {plan.disagree} stud{plan.disagree === 1 ? 'y has' : 'ies have'} disagreements: <button type="button" className="font-medium text-ink-900 underline" onClick={onShowDisagreements}>compare {plan.disagree === 1 ? 'it' : 'them'}</button> one at a time.</>}
+          {!plan.ready.length ? (reviewers >= 2 && !single ? t('A study is ready once two reviewers have completed it with the same answers.') : '') : reviewers >= 2 && !single ? t('Every completed {noun} for {v} gives the same answers, so the agreed final is those answers.', { noun: M.noun, v: plan.ready.length === 1 ? t('it') : t('these') }) : t('The completed {noun} becomes the agreed final for each study.', { noun: M.noun })}
+          {plan.disagree > 0 && <> {tx(plan.disagree === 1 ? '{n} study has disagreements: {compare} one at a time.' : '{n} studies have disagreements: {compare} one at a time.', { n: plan.disagree, compare: <button type="button" className="font-medium text-ink-900 underline" onClick={onShowDisagreements}>{plan.disagree === 1 ? t('compare it') : t('compare them')}</button> })}</>}
         </p>
         {reviewers >= 2 && (singleOnly > 0 || single) && (
           <label className="flex items-start gap-2 text-slate-700">
             <input type="checkbox" className="mt-1" checked={single} onChange={(e) => setSingle(e.target.checked)} data-testid="bulk-finalise-single" />
-            <span>Also finalise studies that only one reviewer has completed{singleOnly ? ` (${singleOnly})` : ''}, for example {M.noun}s imported from a file you both agreed.</span>
+            <span>{t('Also finalise studies that only one reviewer has completed{v}, for example {noun}s imported from a file you both agreed.', { v: singleOnly ? ` (${singleOnly})` : '', noun: M.noun })}</span>
           </label>
         )}
-        {busy ? <ProgressBar value={busy.done} max={busy.total} label={`Saving agreed final ${M.noun}s`} /> : confirm ? (
+        {busy ? <ProgressBar value={busy.done} max={busy.total} label={t('Saving agreed final {noun}s', { noun: M.noun })} /> : confirm ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-slate-800">Save the agreed final for {plan.ready.length} stud{plan.ready.length === 1 ? 'y' : 'ies'}? Reviewers’ own {M.noun}s stay as they are.</span>
-            <Button variant="primary" size="sm" onClick={() => void run()} data-testid="bulk-finalise-confirm">Yes, finalise</Button>
-            <Button variant="ghost" size="sm" onClick={() => setConfirm(false)}>Cancel</Button>
+            <span className="text-slate-800">{tn(plan.ready.length, 'Save the agreed final for {n} study? Reviewers’ own {noun}s stay as they are.', 'Save the agreed final for {n} studies? Reviewers’ own {noun}s stay as they are.', { noun: M.noun })}</span>
+            <Button variant="primary" size="sm" onClick={() => void run()} data-testid="bulk-finalise-confirm">{t('Yes, finalise')}</Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirm(false)}>{t('Cancel')}</Button>
           </div>
         ) : (
           <Button variant="primary" size="sm" disabled={!plan.ready.length} onClick={() => setConfirm(true)} data-testid="bulk-finalise-go">
-            {plan.ready.length ? `Finalise ${plan.ready.length} agreed` : 'Finalise agreed'}
+            {plan.ready.length ? t('Finalise {n} agreed', { n: plan.ready.length }) : t('Finalise agreed')}
           </Button>
         )}
       </div>

@@ -23,7 +23,7 @@ export function HistoryPanel({ referenceId, version }: { referenceId: string; ve
           {rows.map((r) => (
             <li key={r.id}>
               <time className="text-slate-500" dateTime={r.created_at}>{fmtDate(r.created_at)}</time>{' '}
-              <span className="text-slate-500">{r.stage === 'full_text' ? '[full text]' : '[title/abstract]'}</span>{' '}
+              <span className="text-slate-500">{r.stage === 'full_text' ? t('[full text]') : t('[title/abstract]')}</span>{' '}
               {r.action === 'undo' && <strong>{t('Undo:')}{' '}</strong>}
               {r.action === 'restore' && <strong>{t('Carried over from import (e.g. Rayyan):')}{' '}</strong>}
               {r.action === 'change' || r.action === 'undo' || r.action === 'clear' ? <>{label(r.previous_decision)} → </> : null}

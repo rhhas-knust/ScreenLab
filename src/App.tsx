@@ -33,11 +33,12 @@ import { ResponsesPage } from './research/ResponsesPage';
 import { PublicFormPage } from './research/PublicFormPage';
 import { ReportPage } from './research/ReportPage';
 import { SharedResultsPage } from './research/SharedResultsPage';
+import { t, tx } from './lib/i18n';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
-  if (loading) return <PageLoader label="Starting ScreenLab…" />;
+  if (loading) return <PageLoader label={t('Starting ScreenLab…')} />;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
   return <>{children}</>;
 }
@@ -55,7 +56,7 @@ function ProjectGuard() {
     return (
       <div className="mx-auto max-w-lg p-6">
         <Alert>{friendlyError(error, 'Could not load the project.')}</Alert>
-        <Button className="mt-4" onClick={() => window.location.reload()}>Try again</Button>
+        <Button className="mt-4" onClick={() => window.location.reload()}>{t('Try again')}</Button>
       </div>
     );
   }
@@ -65,9 +66,9 @@ function ProjectGuard() {
 function ProjectMissing() {
   return (
     <div className="mx-auto max-w-lg p-6 text-center">
-      <h1 className="text-xl font-semibold text-ink-900">Project not found</h1>
-      <p className="mt-2 text-sm text-slate-600">This review project does not exist, was deleted, or belongs to another account.</p>
-      <Link to="/projects" className="mt-4 inline-block font-medium text-ink-800 underline">Go to my projects</Link>
+      <h1 className="text-xl font-semibold text-ink-900">{t('Project not found')}</h1>
+      <p className="mt-2 text-sm text-slate-600">{t('This review project does not exist, was deleted, or belongs to another account.')}</p>
+      <Link to="/projects" className="mt-4 inline-block font-medium text-ink-800 underline">{t('Go to my projects')}</Link>
     </div>
   );
 }
@@ -85,10 +86,9 @@ function Shell({ full = false }: { full?: boolean }) {
 function NotConfigured() {
   return (
     <div className="mx-auto max-w-xl p-8">
-      <h1 className="text-2xl font-semibold text-ink-900">ScreenLab is not configured yet</h1>
+      <h1 className="text-2xl font-semibold text-ink-900">{t('ScreenLab is not configured yet')}</h1>
       <p className="mt-3 text-slate-700">
-        The environment variables <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> are missing.
-        Add them in Vercel → Project → Settings → Environment Variables, then redeploy. See the README for step-by-step instructions.
+        {tx('The environment variables {b} and {b2} are missing. Add them in Vercel → Project → Settings → Environment Variables, then redeploy. See the README for step-by-step instructions.', { b: <code>VITE_SUPABASE_URL</code>, b2: <code>VITE_SUPABASE_ANON_KEY</code> })}
       </p>
     </div>
   );
@@ -166,8 +166,8 @@ export default function App() {
 
       <Route path="*" element={
         <div className="p-8 text-center">
-          <h1 className="text-xl font-semibold">Page not found</h1>
-          <Link to="/projects" className="mt-3 inline-block underline">Go to my projects</Link>
+          <h1 className="text-xl font-semibold">{t('Page not found')}</h1>
+          <Link to="/projects" className="mt-3 inline-block underline">{t('Go to my projects')}</Link>
         </div>
       } />
     </Routes>

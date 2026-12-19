@@ -1,5 +1,6 @@
 import type { Bar } from '../lib/research/analytics';
 import { fmtDate } from '../lib/hooks';
+import { t, tn } from '../lib/i18n';
 
 /**
  * Horizontal bar list for one question. HTML rather than SVG so long option
@@ -35,13 +36,13 @@ export function PerDayChart({ days }: { days: { date: string; count: number }[] 
   const y = (v: number) => H - bottom - (v / max) * (H - bottom - y0);
   const labelEvery = Math.ceil(days.length / 8);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Responses per day, ${days.length} days, peak ${max}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t('Responses per day, {n} days, peak {max}', { n: days.length, max })}>
       <line x1={left} x2={W} y1={H - bottom} y2={H - bottom} stroke="var(--color-slate-300)" />
       <text x={left - 6} y={y(max) + 4} textAnchor="end" fontSize="11" fill="var(--color-slate-500)">{max}</text>
       {days.map((d, i) => (
         <g key={d.date}>
           <rect x={left + i * band + (band - bw) / 2} y={y(d.count)} width={bw} height={H - bottom - y(d.count)} rx="2" fill="var(--color-ink-500)">
-            <title>{`${fmtDate(`${d.date}T12:00:00`, false)}: ${d.count} response${d.count === 1 ? '' : 's'}`}</title>
+            <title>{tn(d.count, '{v}: {count} response', '{v}: {count} responses', { v: fmtDate(`${d.date}T12:00:00`, false), count: d.count })}</title>
           </rect>
           {i % labelEvery === 0 && (
             <text x={left + i * band + band / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--color-slate-500)">{d.date.slice(5)}</text>

@@ -23,7 +23,7 @@ export function SimilarPanel({ referenceId, stage, onOpen }: { referenceId: stri
             <li key={r.id}>
               <button type="button" onClick={() => onOpen(r.id)} className="flex w-full items-start gap-2 rounded px-1 py-0.5 text-left text-xs hover:bg-ink-50" data-testid="similar-item">
                 <DecisionIcon decision={stage === 'title_abstract' ? r.title_abstract_decision : r.full_text_decision} />
-                <span className="min-w-0 flex-1"><span className="line-clamp-2 text-slate-800">#{r.seq} {r.title ?? '[No title]'}</span>
+                <span className="min-w-0 flex-1"><span className="line-clamp-2 text-slate-800">#{r.seq} {r.title ?? t('[No title]')}</span>
                   <span className="text-slate-500">{[r.authors?.split(';')[0], r.year].filter(Boolean).join(' · ')}</span></span>
               </button>
             </li>

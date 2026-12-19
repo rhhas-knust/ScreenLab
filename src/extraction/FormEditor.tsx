@@ -6,6 +6,7 @@ import { friendlyError } from '../lib/errors';
 import { qk } from '../lib/hooks';
 import { Alert, Button, Card, Input, Label, Select, Textarea } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t } from '../lib/i18n';
 
 export function FormEditor({ kind = 'extraction', projectId, form, started }: { kind?: ModuleKind; projectId: string; form: ExtractionForm | null; started: boolean }) {
   const qc = useQueryClient();
@@ -31,7 +32,7 @@ export function FormEditor({ kind = 'extraction', projectId, form, started }: { 
   if (!form) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-slate-600">Start from a ready-made form, then change any field. Everyone on the review team uses the same form.</p>
+        <p className="text-sm text-slate-600">{t('Start from a ready-made form, then change any field. Everyone on the review team uses the same form.')}</p>
         <div className="grid gap-3 md:grid-cols-2">
           {presetsFor(kind).map((p) => (
             <Card key={p.id} className="flex flex-col gap-2 p-4">
@@ -39,7 +40,7 @@ export function FormEditor({ kind = 'extraction', projectId, form, started }: { 
               <p className="text-sm text-slate-600">{p.description}</p>
               <p className="text-xs text-slate-500">{p.form.fields.map((x) => x.label).join(' · ')}</p>
               <div className="mt-auto pt-2">
-                <Button variant="primary" loading={busy} onClick={() => { setFields(p.form.fields); persist({ ...p.form, name: p.name }, `${MODULES[kind].title} form ready`); }} data-testid={`preset-${p.id}`}>Use this form</Button>
+                <Button variant="primary" loading={busy} onClick={() => { setFields(p.form.fields); persist({ ...p.form, name: p.name }, `${MODULES[kind].title} form ready`); }} data-testid={`preset-${p.id}`}>{t('Use this form')}</Button>
               </div>
             </Card>
           ))}
@@ -63,18 +64,18 @@ export function FormEditor({ kind = 'extraction', projectId, form, started }: { 
     <div className="space-y-3">
       {started && (
         <Alert kind="info">
-          {MODULES[kind].title} has started. Renaming a field or adding options is safe. Removing a field only hides it: answers already given are kept and come back if you add it again.
+          {MODULES[kind].title}{' '}{t('has started. Renaming a field or adding options is safe. Removing a field only hides it: answers already given are kept and come back if you add it again.')}
         </Alert>
       )}
       {fields.map((x, i) => (
         <Card key={x.key} className="space-y-2 p-3">
           <div className="grid gap-2 sm:grid-cols-[1fr_12rem]">
             <div>
-              <Label htmlFor={`fl-${x.key}`}>Field name</Label>
+              <Label htmlFor={`fl-${x.key}`}>{t('Field name')}</Label>
               <Input id={`fl-${x.key}`} value={x.label} onChange={(e) => update(i, { label: e.target.value })} />
             </div>
             <div>
-              <Label htmlFor={`ft-${x.key}`}>Answer type</Label>
+              <Label htmlFor={`ft-${x.key}`}>{t('Answer type')}</Label>
               <Select id={`ft-${x.key}`} value={x.type} onChange={(e) => update(i, { type: e.target.value as FieldType })}>
                 {(Object.keys(FIELD_TYPE_LABEL) as FieldType[]).map((t) => <option key={t} value={t}>{FIELD_TYPE_LABEL[t]}</option>)}
               </Select>
@@ -82,35 +83,35 @@ export function FormEditor({ kind = 'extraction', projectId, form, started }: { 
           </div>
           {(x.type === 'choice' || x.type === 'multi') && (
             <div>
-              <Label htmlFor={`fo-${x.key}`} hint="One per line">Options</Label>
+              <Label htmlFor={`fo-${x.key}`} hint={t('One per line')}>{t('Options')}</Label>
               <Textarea id={`fo-${x.key}`} rows={3} value={(x.options ?? []).join('\n')}
                 onChange={(e) => update(i, { options: e.target.value.split('\n').map((o) => o.trimStart()) })}
                 onBlur={() => update(i, { options: (x.options ?? []).map((o) => o.trim()).filter(Boolean) })} />
             </div>
           )}
           <div>
-            <Label htmlFor={`fh-${x.key}`}>Guidance for reviewers (optional)</Label>
+            <Label htmlFor={`fh-${x.key}`}>{t('Guidance for reviewers (optional)')}</Label>
             <Input id={`fh-${x.key}`} value={x.help ?? ''} onChange={(e) => update(i, { help: e.target.value || undefined })} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${x.label} up`}>↑</Button>
-            <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === fields.length - 1} aria-label={`Move ${x.label} down`}>↓</Button>
+            <Button size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('Move {label} up', { label: x.label })}>↑</Button>
+            <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === fields.length - 1} aria-label={t('Move {label} down', { label: x.label })}>↓</Button>
             <span className="flex-1" />
-            {kind === 'extraction' && x.key === TIER_KEY && <span className="text-xs text-slate-500">Used to split included studies in the PRISMA diagram</span>}
-            {kind === 'rob' && x.key === OVERALL_KEY && <span className="text-xs text-slate-500">The overall judgement shown in the plot and tables</span>}
-            <Button size="sm" variant="ghost" onClick={() => { setFields(fields.filter((_, j) => j !== i)); setDirty(true); }}>Remove</Button>
+            {kind === 'extraction' && x.key === TIER_KEY && <span className="text-xs text-slate-500">{t('Used to split included studies in the PRISMA diagram')}</span>}
+            {kind === 'rob' && x.key === OVERALL_KEY && <span className="text-xs text-slate-500">{t('The overall judgement shown in the plot and tables')}</span>}
+            <Button size="sm" variant="ghost" onClick={() => { setFields(fields.filter((_, j) => j !== i)); setDirty(true); }}>{t('Remove')}</Button>
           </div>
         </Card>
       ))}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => { setFields([...fields, { key: newKey('New field', fields.map((x) => x.key)), label: 'New field', type: 'text' }]); setDirty(true); }}>Add field</Button>
+        <Button variant="secondary" onClick={() => { setFields([...fields, { key: newKey('New field', fields.map((x) => x.key)), label: 'New field', type: 'text' }]); setDirty(true); }}>{t('Add field')}</Button>
         {kind === 'extraction' && !fields.some((x) => x.key === TIER_KEY) && (
-          <Button variant="ghost" onClick={() => { setFields([{ ...PRESETS[0].form.fields[0] }, ...fields]); setDirty(true); }}>Add Tier field</Button>
+          <Button variant="ghost" onClick={() => { setFields([{ ...PRESETS[0].form.fields[0] }, ...fields]); setDirty(true); }}>{t('Add Tier field')}</Button>
         )}
         <span className="flex-1" />
-        <Button variant="primary" loading={busy} disabled={!dirty || !valid} onClick={() => persist({ ...(form?.name ? { name: form.name } : {}), fields: fields.map((x) => ({ ...x, label: x.label.trim() })) }, 'Form saved')} data-testid="form-save">Save form</Button>
+        <Button variant="primary" loading={busy} disabled={!dirty || !valid} onClick={() => persist({ ...(form?.name ? { name: form.name } : {}), fields: fields.map((x) => ({ ...x, label: x.label.trim() })) }, 'Form saved')} data-testid="form-save">{t('Save form')}</Button>
       </div>
-      {!valid && <p className="text-sm text-rose-700">Every field needs a name, and choice fields need at least one option.</p>}
+      {!valid && <p className="text-sm text-rose-700">{t('Every field needs a name, and choice fields need at least one option.')}</p>}
     </div>
   );
 }

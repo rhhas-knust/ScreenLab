@@ -110,9 +110,7 @@ export function BulkDecisionBar({
       onDone();
     } catch (e) {
       setProgress(null);
-      setError(isNetworkError(e)
-        ? 'Network problem — bulk decisions need a connection. Nothing after the last completed batch was changed; please try again.'
-        : friendlyError(e, 'The bulk decision could not be saved.'));
+      setError(isNetworkError(e) ? t('Network problem — bulk decisions need a connection. Nothing after the last completed batch was changed; please try again.') : friendlyError(e, 'The bulk decision could not be saved.'));
       onDone();
     }
   };
@@ -120,7 +118,7 @@ export function BulkDecisionBar({
   return (
     <>
       <div className={cx('flex flex-wrap items-center gap-2 rounded-lg border border-ink-300 bg-ink-50 px-3 py-2 text-sm', compact && 'px-2 py-1.5')} role="region" aria-label={t('Bulk actions')} data-testid="bulk-bar">
-        <span className="font-semibold text-ink-900">{fmt(count)} selected</span>
+        <span className="font-semibold text-ink-900">{t('{count} selected', { count: fmt(count) })}</span>
         {extra}
         <span className="mx-1 hidden h-5 w-px bg-ink-200 sm:block" aria-hidden="true" />
         {options.map((c) => (
@@ -133,13 +131,13 @@ export function BulkDecisionBar({
       </div>
 
       <Modal open={!!choice} onClose={close} dismissable={!progress}
-        title={choice ? `${CHOICE_LABEL[choice]} ${fmt(items?.length ?? count)} records` : ''}
+        title={choice ? t('{v} {v2} records', { v: CHOICE_LABEL[choice], v2: fmt(items?.length ?? count) }) : ''}
         footer={
           <>
             <Button onClick={close} disabled={!!progress}>{t('Cancel')}</Button>
             <Button variant={choice === 'exclude' ? 'danger' : 'primary'} onClick={apply} loading={!!progress}
               disabled={!items || !items.length || needsReason || (reason === '__custom__' && !custom.trim())} data-testid="bulk-apply">
-              Apply to {fmt(items?.length ?? 0)} records
+              {t('Apply to')}{' '}{fmt(items?.length ?? 0)}{' '}{t('records')}
             </Button>
           </>
         }>
@@ -148,7 +146,7 @@ export function BulkDecisionBar({
           {error && <Alert>{error}</Alert>}
           {choice === 'exclude' && (
             <div>
-              <Label htmlFor="bulk-reason" hint={stage === 'full_text' ? '(required)' : '(recommended)'}>{t('Exclusion reason')}</Label>
+              <Label htmlFor="bulk-reason" hint={stage === 'full_text' ? t('(required)') : t('(recommended)')}>{t('Exclusion reason')}</Label>
               <Select id="bulk-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">{stage === 'full_text' ? 'Choose a reason…' : 'No reason'}</option>
                 {applicable.map((r) => <option key={r.id} value={r.label}>{r.label}</option>)}
@@ -181,7 +179,7 @@ export function BulkDecisionBar({
           )}
           {progress && (
             <div aria-live="polite">
-              <p className="tabular-nums">Saving {fmt(progress.done)} / {fmt(progress.total)}…</p>
+              <p className="tabular-nums">{t('Saving {done} / {total}…', { done: fmt(progress.done), total: fmt(progress.total) })}</p>
               <ProgressBar value={progress.done} max={progress.total} label={t('Bulk decision progress')} />
             </div>
           )}

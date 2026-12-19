@@ -6,7 +6,7 @@ import { qk } from '../lib/hooks';
 import type { Tag } from '../lib/types';
 import { Button, Select } from './ui';
 import { useToast } from './Toast';
-import { t } from '../lib/i18n';
+import { t, tn } from '../lib/i18n';
 
 /** Add or remove a tag on every selected record. */
 export function BulkTag({ projectId, tags, getIds, onDone }: {
@@ -30,7 +30,7 @@ export function BulkTag({ projectId, tags, getIds, onDone }: {
       const ids = await getIds();
       await bulkTag(projectId, tag, ids, add);
       await qc.invalidateQueries({ queryKey: qk.refs(projectId) });
-      toast(`${add ? 'Added' : 'Removed'} “${tag.name}” ${add ? 'to' : 'from'} ${ids.length} record${ids.length === 1 ? '' : 's'}`);
+      toast(add ? tn(ids.length, 'Added “{name}” to {n} record', 'Added “{name}” to {n} records', { name: tag.name }) : tn(ids.length, 'Removed “{name}” from {n} record', 'Removed “{name}” from {n} records', { name: tag.name }));
       onDone();
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });

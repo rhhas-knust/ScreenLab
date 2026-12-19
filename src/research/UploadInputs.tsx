@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui';
+import { t } from '../lib/i18n';
 
 /** A file or signature picked on the form, uploaded only when the response is submitted. */
 export interface PickedFile { blob: Blob; name: string; type: string; size: number }
@@ -30,13 +31,13 @@ export function FileInput({ id, labelId, accept, kind, value, onChange }: {
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
           <span aria-hidden="true">📎</span>
           <span className="min-w-0 flex-1 break-all">{value.name} <span className="text-slate-500">· {sizeText(value.size)}</span></span>
-          <Button size="sm" variant="ghost" onClick={() => onChange(null)}>Remove</Button>
+          <Button size="sm" variant="ghost" onClick={() => onChange(null)}>{t('Remove')}</Button>
         </div>
       ) : (
         <input id={id} aria-labelledby={labelId} type="file" accept={accept} onChange={(e) => pick(e.target.files?.[0])}
           className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-slate-50" />
       )}
-      <p className="mt-1 text-xs text-slate-500">Choose {KIND_TEXT[kind]}, up to 10 MB. It is sent when you submit.</p>
+      <p className="mt-1 text-xs text-slate-500">{t('Choose {v}, up to 10 MB. It is sent when you submit.', { v: KIND_TEXT[kind] })}</p>
       {problem && <p className="mt-1 text-sm text-rose-700" role="alert">{problem}</p>}
     </div>
   );
@@ -108,12 +109,12 @@ export function SignaturePad({ id, labelId, value, onChange, disabled }: {
 
   return (
     <div data-testid="rh-signature">
-      <canvas id={id} ref={ref} aria-labelledby={labelId} role="img" aria-label="Signature area" tabIndex={0}
+      <canvas id={id} ref={ref} aria-labelledby={labelId} role="img" aria-label={t('Signature area')} tabIndex={0}
         className="h-36 w-full touch-none rounded-lg border border-dashed border-slate-400 bg-white"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-        <span className="flex-1">{empty ? 'Sign above with your finger, a pen or the mouse.' : 'Signed.'}</span>
-        {!empty && <Button size="sm" variant="ghost" onClick={clear}>Clear</Button>}
+        <span className="flex-1">{empty ? t('Sign above with your finger, a pen or the mouse.') : t('Signed.')}</span>
+        {!empty && <Button size="sm" variant="ghost" onClick={clear}>{t('Clear')}</Button>}
       </div>
     </div>
   );

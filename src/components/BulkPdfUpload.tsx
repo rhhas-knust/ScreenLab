@@ -8,6 +8,7 @@ import { must, friendlyError } from '../lib/errors';
 import { qk } from '../lib/hooks';
 import { matchPdf } from '../lib/import/pdfMatch';
 import { Alert, Button, Card, ProgressBar, Select, cx } from './ui';
+import { t } from '../lib/i18n';
 
 interface Item { file: File; refId: string | null; how: string; picked: boolean; result?: 'done' | 'skipped' | string }
 
@@ -76,20 +77,19 @@ export function BulkPdfUpload({ projectId }: { projectId: string }) {
     <Card className="space-y-3 p-4">
       <div data-testid="bulk-pdf" className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold text-ink-900">Attach PDFs in bulk</h2>
+          <h2 className="text-lg font-semibold text-ink-900">{t('Attach PDFs in bulk')}</h2>
           <p className="text-sm text-slate-600">
-            Choose PDF files, a whole folder, or .zip files (for example full texts saved from Rayyan, Zotero or EndNote). Each file is matched to a paper by a DOI,
-            PubMed ID or ScreenLab ID (#12) in its name, by its title, or by first author and year. Check the matches, then upload.
+            {t('Choose PDF files, a whole folder, or .zip files (for example full texts saved from Rayyan, Zotero or EndNote). Each file is matched to a paper by a DOI, PubMed ID or ScreenLab ID (#12) in its name, by its title, or by first author and year. Check the matches, then upload.')}
           </p>
         </div>
         <div className="flex flex-wrap gap-3 text-sm">
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-800">PDF or .zip files</span>
+            <span className="mb-1 block font-medium text-slate-800">{t('PDF or .zip files')}</span>
             <input type="file" multiple accept=".pdf,.zip,application/pdf,application/zip" data-testid="bulk-pdf-files"
               onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} className="text-sm" />
           </label>
           <label className="block">
-            <span className="mb-1 block font-medium text-slate-800">or a folder</span>
+            <span className="mb-1 block font-medium text-slate-800">{t('or a folder')}</span>
             <input type="file" multiple {...{ webkitdirectory: '', directory: '' }} onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} className="text-sm" />
           </label>
         </div>
@@ -97,9 +97,9 @@ export function BulkPdfUpload({ projectId }: { projectId: string }) {
         {items.length > 0 && (
           <>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={skipHave} onChange={(e) => setSkipHave(e.target.checked)} /> Skip papers that already have a PDF
+              <input type="checkbox" checked={skipHave} onChange={(e) => setSkipHave(e.target.checked)} />{' '}{t('Skip papers that already have a PDF')}
             </label>
-            <p className="text-sm text-slate-700" data-testid="bulk-pdf-summary">{ready.length} of {items.length} files ready to attach.</p>
+            <p className="text-sm text-slate-700" data-testid="bulk-pdf-summary">{t('{n} of {n2} files ready to attach.', { n: ready.length, n2: items.length })}</p>
             <ul className="max-h-96 divide-y divide-slate-100 overflow-auto rounded-lg border border-slate-200 text-sm">
               {matched.map((it, i) => {
                 const ref = it.refId ? byId.get(it.refId) : null;
@@ -109,26 +109,26 @@ export function BulkPdfUpload({ projectId }: { projectId: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium',
                         it.result === 'done' ? 'bg-emerald-50 text-emerald-800' : it.result ? 'bg-red-50 text-red-800' : it.refId && !dup ? 'bg-sky-50 text-sky-800' : 'bg-amber-50 text-amber-900')}>
-                        {it.result === 'done' ? '✓ Attached' : it.result ? 'Failed' : it.refId && !dup ? 'Ready' : dup ? 'Already has a PDF' : 'Not matched'}
+                        {it.result === 'done' ? t('✓ Attached') : it.result ? t('Failed') : it.refId && !dup ? t('Ready') : dup ? t('Already has a PDF') : t('Not matched')}
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium text-ink-900" title={it.file.name}>{it.file.name}</span>
-                      <Select aria-label={`Paper for ${it.file.name}`} className="max-w-sm py-1 text-xs" value={it.refId ?? ''} disabled={!!it.result}
+                      <Select aria-label={t('Paper for {name}', { name: it.file.name })} className="max-w-sm py-1 text-xs" value={it.refId ?? ''} disabled={!!it.result}
                         onChange={(e) => setItems((xs) => xs.map((x, k) => (k === i ? { ...x, refId: e.target.value || null, how: e.target.value ? 'chosen by you' : 'left out', picked: true } : x)))}>
                         <option value="">Leave out</option>
                         {(pool.data ?? []).map((p) => <option key={p.id} value={p.id}>#{p.seq} {(p.title ?? '').slice(0, 80)}</option>)}
                       </Select>
                     </div>
                     <p className="text-xs text-slate-600">
-                      {it.result && it.result !== 'done' ? it.result : ref ? `Matched by ${it.how} → #${ref.seq} ${ref.title ?? ''}` : it.how}
+                      {it.result && it.result !== 'done' ? it.result : ref ? t('Matched by {how} → #{seq} {v}', { how: it.how, seq: ref.seq, v: ref.title ?? '' }) : it.how}
                     </p>
                   </li>
                 );
               })}
             </ul>
-            {busy ? <ProgressBar value={busy.done} max={busy.total} label="Uploading PDFs" /> : (
-              <Button variant="primary" disabled={!ready.length} onClick={() => void upload()} data-testid="bulk-pdf-go">Attach {ready.length} PDF{ready.length === 1 ? '' : 's'}</Button>
+            {busy ? <ProgressBar value={busy.done} max={busy.total} label={t('Uploading PDFs')} /> : (
+              <Button variant="primary" disabled={!ready.length} onClick={() => void upload()} data-testid="bulk-pdf-go">{t('Attach {n} PDF{v}', { n: ready.length, v: ready.length === 1 ? '' : 's' })}</Button>
             )}
-            {okCount > 0 && !busy && <Alert kind="success"><span data-testid="bulk-pdf-done">{okCount} PDF{okCount === 1 ? '' : 's'} attached.</span></Alert>}
+            {okCount > 0 && !busy && <Alert kind="success"><span data-testid="bulk-pdf-done">{t('{okCount} PDF{v} attached.', { okCount, v: okCount === 1 ? '' : 's' })}</span></Alert>}
           </>
         )}
       </div>

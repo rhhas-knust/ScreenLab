@@ -49,7 +49,7 @@ export function ProjectForm({
       out.review_type = v.review_type as ReviewType;
       await onSubmit(out);
     } catch (err) {
-      setError((err as Error).message || 'Could not save.');
+      setError((err as Error).message || t('Could not save.'));
     } finally {
       setBusy(false);
     }

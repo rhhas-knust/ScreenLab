@@ -69,7 +69,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
 
       {q.isLoading || asking ? (
         <p className="flex items-center gap-2 text-slate-700" role="status">
-          <Spinner className="h-4 w-4" /> {asking ? (stage === 'full_text' ? 'Reading the full text… (up to a minute)' : 'Reading the abstract…') : 'Loading…'}
+          <Spinner className="h-4 w-4" /> {asking ? (stage === 'full_text' ? t('Reading the full text… (up to a minute)') : t('Reading the abstract…')) : t('Loading…')}
         </p>
       ) : s ? (
         <div className="space-y-2" data-testid="ai-suggestion">
@@ -77,7 +77,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
             <span className="text-slate-600">{t('AI suggests')}</span>
             <span className={cx('rounded-full border px-2 py-0.5 font-semibold', REC[s.recommendation].cls)}>{REC[s.recommendation].label}</span>
             {s.exclusion_reason && <span className="font-medium text-rose-900">— {s.exclusion_reason}</span>}
-            <span className="text-slate-500">({s.confidence} confidence)</span>
+            <span className="text-slate-500">{t('({confidence} confidence)', { confidence: s.confidence })}</span>
           </div>
           <p className="text-[13px] leading-snug text-slate-800">{s.summary}</p>
           {s.criteria.length > 0 && (
@@ -97,7 +97,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
             {acceptable && (
               <Button size="sm" variant="secondary" onClick={() => onAccept(s.recommendation as Decision, s.exclusion_reason)} data-testid="ai-accept"
                 className={s.recommendation === 'include' ? 'border-emerald-600 text-emerald-800' : 'border-rose-600 text-rose-800'}>
-                {decided ? 'Change to' : 'I agree:'} {s.recommendation === 'include' ? 'Include' : `Exclude${s.exclusion_reason ? ` — ${s.exclusion_reason}` : ''}`}
+                {decided ? t('Change to') : t('I agree:')} {s.recommendation === 'include' ? t('Include') : t('Exclude{v}', { v: s.exclusion_reason ? ` — ${s.exclusion_reason}` : '' })}
               </Button>
             )}
             <Button size="sm" variant="ghost" onClick={ask}>{t('Ask again')}</Button>
@@ -105,7 +105,7 @@ export function AiPanel({ reference, stage, projectId, onAccept }: {
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-slate-700">{t('Get a suggestion with the evidence for each criterion')}{stage === 'full_text' ? ' — reads the attached or free PDF when available' : ''}.</p>
+          <p className="text-slate-700">{t('Get a suggestion with the evidence for each criterion')}{stage === 'full_text' ? ' ' + t('— reads the attached or free PDF when available') : ''}.</p>
           <Button size="sm" variant="secondary" onClick={ask} data-testid="ai-ask">{t('✨ Ask AI')}</Button>
         </div>
       )}
@@ -169,7 +169,7 @@ function BatchPrecheck({ projectId, stage }: { projectId: string; stage: Stage }
     <div className="mt-2 border-t border-violet-200 pt-2">
       {busy ? (
         <div className="space-y-1" aria-live="polite">
-          <p className="tabular-nums text-slate-700">Pre-checking {run.done} / {run.total}{run.failed ? ` (${run.failed} failed)` : ''}…</p>
+          <p className="tabular-nums text-slate-700">{t('Pre-checking {done} / {total}{v}…', { done: run.done, total: run.total, v: run.failed ? ` (${run.failed} failed)` : '' })}</p>
           <ProgressBar value={run.done} max={Math.max(1, run.total)} label={t('AI pre-check progress')} />
           <Button size="sm" variant="ghost" onClick={() => { stop.current = true; }}>{t('Stop')}</Button>
         </div>

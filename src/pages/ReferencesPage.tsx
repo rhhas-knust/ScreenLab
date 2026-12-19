@@ -16,6 +16,7 @@ import { FiltersForm, SortControl } from '../components/FiltersForm';
 import { BulkDecisionBar } from '../components/BulkDecision';
 import { BulkTag } from '../components/BulkTag';
 import { Highlight } from '../components/Highlight';
+import { t } from '../lib/i18n';
 
 const PAGE = 100;
 
@@ -70,33 +71,33 @@ export function ReferencesPage() {
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">References</h1>
-          <p className="text-sm text-slate-600">{q.data ? `${fmt(q.data.count)} references in this view` : ' '}</p>
+          <h1 className="text-2xl font-semibold text-ink-900">{t('References')}</h1>
+          <p className="text-sm text-slate-600">{q.data ? t('{count} references in this view', { count: fmt(q.data.count) }) : ' '}</p>
         </div>
         <div className="flex gap-2">
-          <Button onClick={() => nav(`/p/${projectId}/import`)}>Import references</Button>
-          <Button variant="primary" onClick={() => nav(`/p/${projectId}/screening?${qs.toString()}`)}>Screen these</Button>
+          <Button onClick={() => nav(`/p/${projectId}/import`)}>{t('Import references')}</Button>
+          <Button variant="primary" onClick={() => nav(`/p/${projectId}/screening?${qs.toString()}`)}>{t('Screen these')}</Button>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <div className="min-w-60 flex-1">
-          <label htmlFor="ref-search" className="sr-only">Search references</label>
-          <Input id="ref-search" type="search" placeholder="Search title, abstract, authors, journal, DOI, PMID, keywords, notes, tags…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <label htmlFor="ref-search" className="sr-only">{t('Search references')}</label>
+          <Input id="ref-search" type="search" placeholder={t('Search title, abstract, authors, journal, DOI, PMID, keywords, notes, tags…')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         {settings?.stage2_enabled && (
           <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
-            <button type="button" aria-pressed={stage === 'title_abstract'} onClick={() => update({ stage: null })} className={`rounded-md px-2 py-1.5 ${stage === 'title_abstract' ? 'bg-white shadow-sm' : ''}`}>Title/abstract stage</button>
-            <button type="button" aria-pressed={stage === 'full_text'} onClick={() => update({ stage: 'full_text' })} className={`rounded-md px-2 py-1.5 ${stage === 'full_text' ? 'bg-white shadow-sm' : ''}`}>Full-text stage</button>
+            <button type="button" aria-pressed={stage === 'title_abstract'} onClick={() => update({ stage: null })} className={`rounded-md px-2 py-1.5 ${stage === 'title_abstract' ? 'bg-white shadow-sm' : ''}`}>{t('Title/abstract stage')}</button>
+            <button type="button" aria-pressed={stage === 'full_text'} onClick={() => update({ stage: 'full_text' })} className={`rounded-md px-2 py-1.5 ${stage === 'full_text' ? 'bg-white shadow-sm' : ''}`}>{t('Full-text stage')}</button>
           </div>
         )}
-        <Button variant={activeFilterCount ? 'subtle' : 'secondary'} onClick={() => setShowFilters((x) => !x)} aria-expanded={showFilters}>Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}</Button>
+        <Button variant={activeFilterCount ? 'subtle' : 'secondary'} onClick={() => setShowFilters((x) => !x)} aria-expanded={showFilters}>{t('Filters{v}', { v: activeFilterCount ? ` (${activeFilterCount})` : '' })}</Button>
         <SortControl sort={sort} setSort={setSort} id="ref-sort" />
         <label className="flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={showAbstracts} onChange={(e) => {
             setShowAbstracts(e.target.checked);
             try { localStorage.setItem('screenlab:showAbstracts', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
           }} />
-          Show abstracts
+          {t('Show abstracts')}
         </label>
       </div>
       {showFilters && (
@@ -115,35 +116,35 @@ export function ReferencesPage() {
               : [...sel.picked].map(([id, decision]) => ({ id, decision }))}
             onDone={afterBulk} onClear={sel.clear}
             extra={q.data && !sel.allMatching && pageAll && q.data.count > rows.length ? (
-              <button type="button" className="text-ink-800 underline" onClick={sel.selectAllMatching}>Select all {fmt(q.data.count)} matching this view</button>
-            ) : sel.allMatching ? <span className="text-ink-800">(all records matching the current search and filters)</span> : null} />
+              <button type="button" className="text-ink-800 underline" onClick={sel.selectAllMatching}>{t('Select all {count} matching this view', { count: fmt(q.data.count) })}</button>
+            ) : sel.allMatching ? <span className="text-ink-800">{t('(all records matching the current search and filters)')}</span> : null} />
         ) : null}
         {sel.active ? (
           <div className="mt-1"><BulkTag projectId={projectId} tags={tags ?? []}
             getIds={async () => sel.allMatching ? (await fetchMatchingIds(projectId, stage, filters, sort)).map((r) => r.id) : [...sel.picked.keys()]}
             onDone={afterBulk} /></div>
         ) : (
-          <p className="px-1 py-2 text-xs text-slate-500">Tick records to include, exclude or mark maybe several at once{kwOn ? '' : '. Tip: add criteria keywords in Settings to highlight and filter by them'}.</p>
+          <p className="px-1 py-2 text-xs text-slate-500">{t('Tick records to include, exclude or mark maybe several at once{v}.', { v: kwOn ? '' : t('. Tip: add criteria keywords in Settings to highlight and filter by them') })}</p>
         )}
       </div>
 
       <Card className="mt-1 overflow-x-auto">
-        {q.error ? <div className="p-4"><Alert>{friendlyError(q.error)}</Alert></div> : !q.data ? <div className="p-6"><Spinner label="Loading…" /></div> : rows.length === 0 ? (
-          <p className="p-6 text-sm text-slate-600">No references match.</p>
+        {q.error ? <div className="p-4"><Alert>{friendlyError(q.error)}</Alert></div> : !q.data ? <div className="p-6"><Spinner label={t('Loading…')} /></div> : rows.length === 0 ? (
+          <p className="p-6 text-sm text-slate-600">{t('No references match.')}</p>
         ) : (
           <table className="w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
               <tr>
                 <th className="w-8 px-3 py-2">
-                  <input type="checkbox" aria-label="Select all on this page" checked={pageAll}
+                  <input type="checkbox" aria-label={t('Select all on this page')} checked={pageAll}
                     ref={(el) => { if (el) el.indeterminate = !pageAll && pageSome; }}
                     onChange={(e) => sel.setMany(rows.map((r) => ({ id: r.id, decision: decisionOf(r) })), e.target.checked)} />
                 </th>
-                <th className="px-3 py-2">#</th><th className="px-3 py-2">Title</th><th className="px-3 py-2">First author</th><th className="px-3 py-2">Year</th>
-                <th className="px-3 py-2">Database</th><th className="px-3 py-2">Title/abstract</th>{settings?.stage2_enabled && <th className="px-3 py-2">Full text</th>}
-                {picoOn && <th className="px-3 py-2" title="PICO elements found in title, abstract and keywords (faded = not found)">PICO</th>}
-                {kwOn && <th className="px-3 py-2" title="Criteria keywords found in title, abstract and keywords">Keywords</th>}
-                <th className="px-3 py-2">Tags</th>
+                <th className="px-3 py-2">#</th><th className="px-3 py-2">{t('Title')}</th><th className="px-3 py-2">{t('First author')}</th><th className="px-3 py-2">{t('Year')}</th>
+                <th className="px-3 py-2">{t('Database')}</th><th className="px-3 py-2">{t('Title/abstract')}</th>{settings?.stage2_enabled && <th className="px-3 py-2">{t('Full text')}</th>}
+                {picoOn && <th className="px-3 py-2" title={t('PICO elements found in title, abstract and keywords (faded = not found)')}>{t('PICO')}</th>}
+                {kwOn && <th className="px-3 py-2" title={t('Criteria keywords found in title, abstract and keywords')}>{t('Keywords')}</th>}
+                <th className="px-3 py-2">{t('Tags')}</th>
               </tr>
             </thead>
             <tbody className={q.isFetching ? 'opacity-70' : ''}>
@@ -155,17 +156,17 @@ export function ReferencesPage() {
                 return (
                   <tr key={r.id} className={`border-b border-slate-100 align-top hover:bg-slate-50 ${checked ? 'bg-ink-50' : ''}`}>
                     <td className="px-3 py-2">
-                      <input type="checkbox" aria-label={`Select: ${r.title ?? 'untitled'}`} checked={checked} onChange={() => sel.toggle(r.id, decisionOf(r))} />
+                      <input type="checkbox" aria-label={t('Select: {v}', { v: r.title ?? t('untitled') })} checked={checked} onChange={() => sel.toggle(r.id, decisionOf(r))} />
                     </td>
                     <td className="px-3 py-2 text-xs text-slate-500 tabular-nums">{r.seq}</td>
                     <td className="max-w-xl px-3 py-2">
                       <Link className="font-medium text-ink-900 hover:underline" to={`/p/${projectId}/screening?ref=${r.id}${stage === 'full_text' ? '&stage=full_text' : ''}`}>
-                        {r.title ? <Highlight text={r.title} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : '[No title]'}
+                        {r.title ? <Highlight text={r.title} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : t('[No title]')}
                       </Link>
-                      {r.duplicate_status !== 'none' && r.duplicate_status !== 'kept' && <span className="ml-1 text-xs text-amber-800">({r.duplicate_status === 'possible' ? 'possible duplicate' : r.duplicate_status})</span>}
+                      {r.duplicate_status !== 'none' && r.duplicate_status !== 'kept' && <span className="ml-1 text-xs text-amber-800">({r.duplicate_status === 'possible' ? t('possible duplicate') : r.duplicate_status})</span>}
                       {showAbstracts && (
                         <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {r.abstract ? <Highlight text={r.abstract} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : <em className="text-slate-400">No abstract</em>}
+                          {r.abstract ? <Highlight text={r.abstract} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : <em className="text-slate-400">{t('No abstract')}</em>}
                         </p>
                       )}
                     </td>
@@ -176,7 +177,7 @@ export function ReferencesPage() {
                     {settings?.stage2_enabled && <td className="px-3 py-2">{r.title_abstract_decision === 'include' ? <DecisionBadge decision={r.full_text_decision} reason={r.full_text_exclusion_reason} /> : <span className="text-xs text-slate-400">—</span>}</td>}
                     {picoOn && <td className="px-3 py-2 text-xs whitespace-nowrap"><PicoLetters reference={r} terms={criteria} /></td>}
                     {kwOn && (
-                      <td className="px-3 py-2 text-xs whitespace-nowrap" title={[inc.length ? `Inclusion: ${inc.join(', ')}` : '', exc.length ? `Exclusion: ${exc.join(', ')}` : ''].filter(Boolean).join('\n') || 'No keywords found'}>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap" title={[inc.length ? `Inclusion: ${inc.join(', ')}` : '', exc.length ? `Exclusion: ${exc.join(', ')}` : ''].filter(Boolean).join('\n') || t('No keywords found')}>
                         <span className={inc.length ? 'font-semibold text-emerald-800' : 'text-slate-400'}>✓{inc.length}</span>{' '}
                         <span className={exc.length ? 'font-semibold text-rose-800' : 'text-slate-400'}>✕{exc.length}</span>
                       </td>
@@ -191,9 +192,9 @@ export function ReferencesPage() {
       </Card>
       {q.data && q.data.count > PAGE && (
         <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-          <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← Previous</Button>
-          <span className="tabular-nums">Page {page + 1} / {pages}</span>
-          <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>Next →</Button>
+          <Button size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('← Previous')}</Button>
+          <span className="tabular-nums">{t('Page {v} / {pages}', { v: page + 1, pages })}</span>
+          <Button size="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('Next →')}</Button>
         </div>
       )}
     </div>

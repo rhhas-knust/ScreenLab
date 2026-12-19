@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { qk } from '../lib/hooks';
 import { friendlyError } from '../lib/errors';
 import { Alert, Button, Card, Select, Spinner, cx } from '../components/ui';
+import { t, tn, tx } from '../lib/i18n';
 
 type Target = 'complete' | 'draft' | 'final';
 type Existing = 'fill' | 'replace';
@@ -125,15 +126,13 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
     <div className="space-y-4" data-testid="import-tab">
       <Card className="space-y-3 p-4">
         <div>
-          <h2 className="text-lg font-semibold text-ink-900">Import {M.noun}s from Excel or CSV</h2>
+          <h2 className="text-lg font-semibold text-ink-900">{t('Import {noun}s from Excel or CSV', { noun: M.noun })}</h2>
           <p className="text-sm text-slate-600">
-            For {M.noun}s done outside ScreenLab. Either layout works: one study per row with headings across the top, or fields down the side with one
-            column per study (as in ScreenLab’s own CSV). Studies are matched to your included papers by DOI, PMID, title, ScreenLab ID or first author and year.
-            You see every match before anything is saved.
+            {t('For')}{' '}{M.noun}{t('s done outside ScreenLab. Either layout works: one study per row with headings across the top, or fields down the side with one column per study (as in ScreenLab’s own CSV). Studies are matched to your included papers by DOI, PMID, title, ScreenLab ID or first author and year. You see every match before anything is saved.')}
           </p>
         </div>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-800">File (.xlsx, .csv or .tsv)</span>
+          <span className="mb-1 block font-medium text-slate-800">{t('File (.xlsx, .csv or .tsv)')}</span>
           <input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.xls" data-testid="import-file"
             onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }}
             className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-ink-900 file:px-3 file:py-1.5 file:text-white" />
@@ -143,14 +142,14 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
           <div className="flex flex-wrap items-end gap-3 text-sm">
             {file.sheets.length > 1 && (
               <label>
-                <span className="mb-1 block font-medium text-slate-800">Sheet</span>
+                <span className="mb-1 block font-medium text-slate-800">{t('Sheet')}</span>
                 <Select value={sheetIdx} onChange={(e) => choose(file.sheets, Number(e.target.value))} data-testid="import-sheet">
                   {file.sheets.map((s, i) => <option key={i} value={i}>{s.name}</option>)}
                 </Select>
               </label>
             )}
             <label>
-              <span className="mb-1 block font-medium text-slate-800">Layout</span>
+              <span className="mb-1 block font-medium text-slate-800">{t('Layout')}</span>
               <Select value={layout} onChange={(e) => choose(file.sheets, sheetIdx, e.target.value as Layout)} data-testid="import-layout">
                 <option value="studies">One study per row, headings across the top</option>
                 <option value="fields">Fields down the side, one column per study</option>
@@ -162,27 +161,27 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
 
       {file && table && (
         <Card className="space-y-2 p-4">
-          <h3 className="font-semibold text-ink-900">1. What each {layout === 'studies' ? 'column' : 'row'} holds</h3>
+          <h3 className="font-semibold text-ink-900">{t('1. What each {v} holds', { v: layout === 'studies' ? t('column') : t('row') })}</h3>
           <p className="text-sm text-slate-600">
-            Checked automatically against your form. Change any that are wrong. {layout === 'studies' ? 'Columns' : 'Rows'} that are not in your form can be added to it as new fields, or ignored.
+            {t('Checked automatically against your form. Change any that are wrong.')}{' '}{layout === 'studies' ? t('Columns') : t('Rows')}{' '}{t('that are not in your form can be added to it as new fields, or ignored.')}
           </p>
-          {!form && <Alert kind="info">You have no {M.noun} form yet. The columns you keep become the form; you can change field types later on the Form tab.</Alert>}
+          {!form && <Alert kind="info">{t('You have no {noun} form yet. The columns you keep become the form; you can change field types later on the Form tab.', { noun: M.noun })}</Alert>}
           <div className="max-h-96 overflow-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-2">In your file</th><th className="px-3 py-2">Example</th><th className="px-3 py-2">Import as</th></tr></thead>
+              <thead className="sticky top-0 bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-2">{t('In your file')}</th><th className="px-3 py-2">{t('Example')}</th><th className="px-3 py-2">{t('Import as')}</th></tr></thead>
               <tbody>
                 {table.headers.map((h, i) => (
                   <tr key={i} className="border-t border-slate-100">
-                    <td className="px-3 py-1.5 font-medium text-ink-900">{h || <span className="text-slate-400">(no heading)</span>}</td>
+                    <td className="px-3 py-1.5 font-medium text-ink-900">{h || <span className="text-slate-400">{t('(no heading)')}</span>}</td>
                     <td className="max-w-56 truncate px-3 py-1.5 text-slate-600" title={table.records.find((r) => r[i])?.[i]}>{table.records.find((r) => r[i])?.[i] ?? ''}</td>
                     <td className="px-3 py-1.5">
-                      <Select aria-label={`Import “${h}” as`} className="py-1 text-xs" value={roleValue(roles[i] ?? { kind: 'ignore' })} data-testid={`import-map-${i}`}
+                      <Select aria-label={t('Import “{h}” as', { h })} className="py-1 text-xs" value={roleValue(roles[i] ?? { kind: 'ignore' })} data-testid={`import-map-${i}`}
                         onChange={(e) => setRoles((rs) => rs.map((r, k) => (k === i ? parseRole(e.target.value) : r)))}>
                         <option value="ignore">{ROLE_LABEL.ignore}</option>
-                        <optgroup label="Identifies the study">
+                        <optgroup label={t('Identifies the study')}>
                           {(['study', 'id', 'doi', 'pmid', 'title', 'authors', 'year'] as const).map((k) => <option key={k} value={k}>{ROLE_LABEL[k]}</option>)}
                         </optgroup>
-                        <optgroup label={`Your ${M.noun} form`}>
+                        <optgroup label={t('Your {noun} form', { noun: M.noun })}>
                           {(form?.fields ?? []).map((f) => <option key={f.key} value={`field:${f.key}`}>{f.label}</option>)}
                           <option value="new">{ROLE_LABEL.new}</option>
                         </optgroup>
@@ -198,14 +197,13 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
 
       {file && table && (
         <Card className="space-y-3 p-4">
-          <h3 className="font-semibold text-ink-900">2. Which paper each study is</h3>
-          {pool.isLoading ? <Spinner label="Matching studies…" /> : pool.error ? <Alert>{friendlyError(pool.error)}</Alert> : (
+          <h3 className="font-semibold text-ink-900">{t('2. Which paper each study is')}</h3>
+          {pool.isLoading ? <Spinner label={t('Matching studies…')} /> : pool.error ? <Alert>{friendlyError(pool.error)}</Alert> : (
             <>
               <p className="text-sm text-slate-600" data-testid="import-summary">
-                {ready.length} of {rows.length} studies ready to import{mappedFields ? `, ${mappedFields} field${mappedFields === 1 ? '' : 's'} each` : ''}.
-                {rows.length > ready.length && ' Pick the paper for any that were not matched, or leave them out.'}
+                {t('{n} of {n2} studies ready to import{v}.{v2}', { n: ready.length, n2: rows.length, v: mappedFields ? tn(mappedFields, ', {mappedFields} field each', ', {mappedFields} fields each', { mappedFields }) : '', v2: rows.length > ready.length && ' Pick the paper for any that were not matched, or leave them out.' })}
               </p>
-              {!mappedFields && <Alert kind="warning">No column is set to a form field yet, so there is nothing to import.</Alert>}
+              {!mappedFields && <Alert kind="warning">{t('No column is set to a form field yet, so there is nothing to import.')}</Alert>}
               <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-auto rounded-lg border border-slate-200">
                 {rows.map((r, i) => {
                   const st = status(i);
@@ -213,9 +211,9 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
                   return (
                     <li key={i} className="space-y-1 px-3 py-2 text-sm" data-testid="import-row">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium', st.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900')}>{st.ok ? '✓ Ready' : 'Not imported'}</span>
+                        <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium', st.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900')}>{st.ok ? t('✓ Ready') : t('Not imported')}</span>
                         <span className="font-medium text-ink-900">{r.label}</span>
-                        <Select aria-label={`Paper for ${r.label}`} className="ml-auto max-w-md py-1 text-xs" value={id ?? ''}
+                        <Select aria-label={t('Paper for {label}', { label: r.label })} className="ml-auto max-w-md py-1 text-xs" value={id ?? ''}
                           onChange={(e) => setPicks((p) => ({ ...p, [i]: e.target.value }))}>
                           <option value="">Leave out</option>
                           {progress.map((p) => <option key={p.reference_id} value={p.reference_id}>#{p.seq} {studyLabel(p.authors, p.year)}: {(p.title ?? '').slice(0, 70)}</option>)}
@@ -223,7 +221,7 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
                       </div>
                       <p className="text-xs text-slate-600">
                         {st.text}{id && bySeq.get(id) ? ` → #${bySeq.get(id)!.seq} ${bySeq.get(id)!.title ?? ''}` : ''}
-                        {id && dupTargets.has(id) && st.ok ? ' · another row also goes to this paper; only the first is imported' : ''}
+                        {id && dupTargets.has(id) && st.ok ? ' ' + t('· another row also goes to this paper; only the first is imported') : ''}
                       </p>
                       {r.warnings.length > 0 && <p className="text-xs text-amber-800">⚠ {r.warnings.join(' · ')}</p>}
                     </li>
@@ -237,10 +235,10 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
 
       {file && table && pool.data && (
         <Card className="space-y-3 p-4">
-          <h3 className="font-semibold text-ink-900">3. Save</h3>
+          <h3 className="font-semibold text-ink-900">{t('3. Save')}</h3>
           <div className="grid gap-3 text-sm sm:grid-cols-2">
             <label>
-              <span className="mb-1 block font-medium text-slate-800">Save as</span>
+              <span className="mb-1 block font-medium text-slate-800">{t('Save as')}</span>
               <Select value={target} onChange={(e) => setTarget(e.target.value as Target)} data-testid="import-target">
                 <option value="complete">My {M.noun}: complete</option>
                 <option value="draft">My {M.noun}: draft, to check each one first</option>
@@ -248,7 +246,7 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
               </Select>
             </label>
             <label>
-              <span className="mb-1 block font-medium text-slate-800">Where there are already answers</span>
+              <span className="mb-1 block font-medium text-slate-800">{t('Where there are already answers')}</span>
               <Select value={existing} onChange={(e) => setExisting(e.target.value as Existing)} data-testid="import-existing">
                 <option value="fill">Keep them; only fill empty fields</option>
                 <option value="replace">Replace them with the file’s answers</option>
@@ -258,29 +256,27 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
           {target === 'complete' && (
             <label className="flex items-start gap-2 text-sm text-slate-700">
               <input type="checkbox" className="mt-1" checked={alsoFinal} onChange={(e) => setAlsoFinal(e.target.checked)} data-testid="import-also-final" />
-              <span>Also save these answers as the <strong>agreed final</strong> {M.noun} for each study, so you don’t have to accept them one by one. Tick only if this file is the version your team agreed.</span>
+              <span>{tx('Also save these answers as the {b} {noun} for each study, so you don’t have to accept them one by one. Tick only if this file is the version your team agreed.', { noun: M.noun, b: <strong>{t('agreed final')}</strong> })}</span>
             </label>
           )}
           <p className="text-xs text-slate-600">
-            {target === 'final'
-              ? `Use this only if the file holds the version both reviewers agreed. It does not change either reviewer’s own ${M.noun}.`
-              : `Saved under your name, as your own ${M.noun}. Import only work you did yourself; a co-reviewer imports theirs from their own account, so the two stay independent for comparison.`}
+            {target === 'final' ? t('Use this only if the file holds the version both reviewers agreed. It does not change either reviewer’s own {noun}.', { noun: M.noun }) : t('Saved under your name, as your own {noun}. Import only work you did yourself; a co-reviewer imports theirs from their own account, so the two stay independent for comparison.', { noun: M.noun })}
             {added.length > 0 && ` ${added.length} new field${added.length === 1 ? ' is' : 's are'} added to the form: ${added.map((f) => f.label).join(', ')}.`}
           </p>
           {busy ? (
-            <Spinner label={`Saving ${busy.done} of ${busy.total}…`} />
+            <Spinner label={t('Saving {done} of {total}…', { done: busy.done, total: busy.total })} />
           ) : (
             <Button onClick={() => void run()} disabled={!ready.length || !mappedFields} data-testid="import-go">
-              Import {ready.length} {ready.length === 1 ? 'study' : 'studies'}
+              {t('Import')}{' '}{ready.length} {ready.length === 1 ? t('study') : t('studies')}
             </Button>
           )}
           {result && (
             <Alert kind="success">
               <span data-testid="import-done">
-                Imported {result.saved} {result.saved === 1 ? 'study' : 'studies'}{result.skipped ? `; ${result.skipped} left out` : ''}
-                {result.fields ? `; ${result.fields} field${result.fields === 1 ? '' : 's'} added to the form` : ''}.{' '}
+                {t('Imported')}{' '}{result.saved} {result.saved === 1 ? t('study') : t('studies')}{result.skipped ? t('; {skipped} left out', { skipped: result.skipped }) : ''}
+                {result.fields ? tn(result.fields, '; {fields} field added to the form', '; {fields} fields added to the form', { fields: result.fields }) : ''}.{' '}
               </span>
-              <Link className="underline" to={`/p/${projectId}/${M.path}`}>Open the studies</Link>
+              <Link className="underline" to={`/p/${projectId}/${M.path}`}>{t('Open the studies')}</Link>
             </Alert>
           )}
         </Card>

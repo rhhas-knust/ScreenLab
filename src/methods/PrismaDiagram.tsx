@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { PrismaCounts } from '../lib/methods/prisma';
+import { t } from '../lib/i18n';
 
 // Standard PRISMA 2020 layout (Page et al., BMJ 2021;372:n71): white boxes with
 // black outlines, phase labels on the left, arrows down the main column and to the
@@ -91,7 +92,7 @@ export const PrismaDiagram = forwardRef<SVGSVGElement, { c: PrismaCounts; title?
 
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="h-auto w-full max-w-full bg-white"
-      role="img" aria-label={`PRISMA 2020 flow diagram: ${c.identified} records identified, ${c.screened} screened, ${c.included} studies included`}>
+      role="img" aria-label={t('PRISMA 2020 flow diagram: {identified} records identified, {screened} screened, {included} studies included', { identified: c.identified, screened: c.screened, included: c.included })}>
       <defs>
         <marker id="prisma-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#1f2937" />
@@ -121,8 +122,8 @@ export const PrismaDiagram = forwardRef<SVGSVGElement, { c: PrismaCounts; title?
       })}
 
       <text x={MAIN_X} y={notesY} fontSize="11" fill="#374151" fontFamily="Arial, Helvetica, sans-serif">
-        <tspan x={MAIN_X}>*Records identified from each database or register searched. **Excluded by human reviewers; no records were excluded by automation tools</tspan>
-        <tspan x={MAIN_X} dy="15">unless stated above. Adapted from: Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement. BMJ 2021;372:n71.</tspan>
+        <tspan x={MAIN_X}>{t('*Records identified from each database or register searched. **Excluded by human reviewers; no records were excluded by automation tools')}</tspan>
+        <tspan x={MAIN_X} dy="15">{t('unless stated above. Adapted from: Page MJ, McKenzie JE, Bossuyt PM, et al. The PRISMA 2020 statement. BMJ 2021;372:n71.')}</tspan>
       </text>
     </svg>
   );

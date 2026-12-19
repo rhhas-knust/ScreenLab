@@ -44,7 +44,7 @@ export function ReviewerChips({ ids, map }: { ids: string[]; map: Map<string, Wh
     <span className="flex shrink-0 -space-x-1" role="img" aria-label={label} title={label} data-testid="reviewer-chips">
       {list.map((w) => (
         <span key={w.id} className={cx('inline-flex h-5 min-w-5 items-center justify-center rounded-full px-0.5 text-[9px] font-bold text-white ring-1 ring-white', w.colour)}>
-          {w.you ? 'You' : initialsOf(w.email)}
+          {w.you ? t('You') : initialsOf(w.email)}
         </span>
       ))}
     </span>
@@ -99,7 +99,7 @@ export function ReviewerDecisions({ referenceId, stage, team, me, version, dual 
     <div className="space-y-1 text-sm" data-testid="reviewer-decisions">
       <div className="flex items-center gap-2">
         <span className="font-semibold text-ink-900">{t('Reviewers')}</span>
-        {dual && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">{blind ? 'Independent, blind' : 'Independent'}</span>}
+        {dual && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">{blind ? t('Independent, blind') : t('Independent')}</span>}
       </div>
       {dual && (
         <p className="text-xs text-slate-700" data-testid="final-status">
@@ -112,15 +112,15 @@ export function ReviewerDecisions({ referenceId, stage, team, me, version, dual 
         <p className="text-xs text-slate-600" data-testid="blind-note">{t('Blind mode: you see your co-reviewers’ decisions on this paper after you record your own.')}</p>
       ) : (
         <>
-          {differ && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="conflict-note">{t('Reviewers disagree on this paper.')}{dual ? ' Talk it through, then change your decision or resolve it below.' : ' Talk it through and agree a final decision.'}</p>}
-          {rows.length === 0 && !q.isLoading && <p className="text-xs text-slate-600">{t('No one has screened this paper yet')}{stage === 'full_text' ? ' at full text' : ''}.</p>}
+          {differ && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="conflict-note">{t('Reviewers disagree on this paper.')}{dual ? ' ' + t('Talk it through, then change your decision or resolve it below.') : ' ' + t('Talk it through and agree a final decision.')}</p>}
+          {rows.length === 0 && !q.isLoading && <p className="text-xs text-slate-600">{t('No one has screened this paper yet')}{stage === 'full_text' ? ' ' + t('at full text') : ''}.</p>}
           <ul className="space-y-1">
             {rows.map((r) => {
               const w = who(map, r.reviewer_id);
               return (
                 <li key={r.reviewer_id} className="flex flex-wrap items-center gap-2">
                   <ReviewerChips ids={[r.reviewer_id]} map={map} />
-                  <span className="text-xs text-slate-700">{w.you ? 'You' : nameOf(w.email)}</span>
+                  <span className="text-xs text-slate-700">{w.you ? t('You') : nameOf(w.email)}</span>
                   <DecisionBadge decision={r.decision} reason={r.exclusion_reason} />
                 </li>
               );
@@ -134,7 +134,7 @@ export function ReviewerDecisions({ referenceId, stage, team, me, version, dual 
               {choices.map((c) => (
                 <button key={`${c.decision}:${c.exclusion_reason}`} type="button" onClick={() => onResolve(c.decision, c.exclusion_reason)}
                   className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs hover:bg-slate-50" data-testid={`resolve-${c.decision}`}>
-                  {t('Resolve as')}{' '}{c.decision === 'include' ? 'Include' : c.decision === 'exclude' ? `Exclude${c.exclusion_reason ? ` (${c.exclusion_reason})` : ''}` : 'Maybe'}
+                  {t('Resolve as')}{' '}{c.decision === 'include' ? t('Include') : c.decision === 'exclude' ? t('Exclude{v}', { v: c.exclusion_reason ? ` (${c.exclusion_reason})` : '' }) : t('Maybe')}
                 </button>
               ))}
             </div>

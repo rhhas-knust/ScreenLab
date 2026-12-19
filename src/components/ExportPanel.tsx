@@ -7,6 +7,7 @@ import { dateStamp, downloadText, referencesToBibtex, referencesToCsv, reference
 import { friendlyError } from '../lib/errors';
 import type { Project, Reference } from '../lib/types';
 import { Alert, Button, Field, Select } from './ui';
+import { t } from '../lib/i18n';
 
 type Scope = 'all' | 'active' | 'ta_include' | 'final_include' | 'excluded' | 'unscreened' | 'maybe' | 'conflicts';
 const SCOPES: Record<Scope, string> = {
@@ -44,9 +45,9 @@ export function ExportPanel({ project, stage2Enabled }: { project: Project; stag
   const exportRefs = async (fmt: 'csv' | 'json' | 'ris' | 'bib' | 'xml') => {
     setBusy(fmt);
     setError(null);
-    setMsg('Fetching references…');
+    setMsg(t('Fetching references…'));
     try {
-      const all = await fetchAllReferences(project.id, (n) => setMsg(`Fetching references… ${n.toLocaleString()}`));
+      const all = await fetchAllReferences(project.id, (n) => setMsg(t('Fetching references… {v}', { v: n.toLocaleString() })));
       const refs = applyScope(all, scope, stage2Enabled);
       if (fmt === 'csv') {
         // A column per reviewer and stage when more than one person screens.
@@ -63,7 +64,7 @@ export function ExportPanel({ project, stage2Enabled }: { project: Project; stag
       if (fmt === 'json') downloadText(`${base}_${scope}.json`, referencesToJson(refs), 'application/json');
       if (fmt === 'ris') downloadText(`${base}_${scope}.ris`, referencesToRis(refs), 'application/x-research-info-systems');
       await logActivity(project.id, 'export', `Exported ${refs.length.toLocaleString()} references as ${fmt.toUpperCase()} (${SCOPES[scope]})`);
-      setMsg(`Downloaded ${refs.length.toLocaleString()} references as ${fmt.toUpperCase()}.`);
+      setMsg(t('Downloaded {v} references as {v2}.', { v: refs.length.toLocaleString(), v2: fmt.toUpperCase() }));
     } catch (e) {
       setError(friendlyError(e, 'Export failed.'));
       setMsg(null);
@@ -78,7 +79,7 @@ export function ExportPanel({ project, stage2Enabled }: { project: Project; stag
     try {
       const b = await buildBackup(project.id, setMsg);
       downloadText(`${base}_screenlab-backup.json`, JSON.stringify(b), 'application/json');
-      setMsg(`Backup downloaded: ${b.references.length.toLocaleString()} references, ${b.screening_decisions.length.toLocaleString()} history entries.`);
+      setMsg(t('Backup downloaded: {v} references, {v2} history entries.', { v: b.references.length.toLocaleString(), v2: b.screening_decisions.length.toLocaleString() }));
     } catch (e) {
       setError(friendlyError(e, 'Backup failed.'));
       setMsg(null);
@@ -90,32 +91,31 @@ export function ExportPanel({ project, stage2Enabled }: { project: Project; stag
   return (
     <div className="space-y-5">
       <div>
-        <h3 className="font-semibold text-ink-900">Export screening data</h3>
+        <h3 className="font-semibold text-ink-900">{t('Export screening data')}</h3>
         <p className="mt-1 text-sm text-slate-600">
-          CSV includes metadata, both screening decisions, exclusion reasons, notes, tags, duplicate and full-text status, timestamps and, with more than one reviewer, each reviewer’s own decisions and any conflicts. RIS, BibTeX and EndNote XML open in reference managers, with the decisions in the notes.
+          {t('CSV includes metadata, both screening decisions, exclusion reasons, notes, tags, duplicate and full-text status, timestamps and, with more than one reviewer, each reviewer’s own decisions and any conflicts. RIS, BibTeX and EndNote XML open in reference managers, with the decisions in the notes.')}
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Field id="export-scope" label="Records to export">
+          <Field id="export-scope" label={t('Records to export')}>
             <Select id="export-scope" value={scope} onChange={(e) => setScope(e.target.value as Scope)}>
               {Object.entries(SCOPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </Select>
           </Field>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => exportRefs('csv')} loading={busy === 'csv'} disabled={!!busy}>Export CSV</Button>
-            <Button onClick={() => exportRefs('json')} loading={busy === 'json'} disabled={!!busy}>Export JSON</Button>
-            <Button onClick={() => exportRefs('ris')} loading={busy === 'ris'} disabled={!!busy}>Export RIS</Button>
-            <Button onClick={() => exportRefs('bib')} loading={busy === 'bib'} disabled={!!busy}>Export BibTeX</Button>
-            <Button onClick={() => exportRefs('xml')} loading={busy === 'xml'} disabled={!!busy}>Export EndNote XML</Button>
+            <Button onClick={() => exportRefs('csv')} loading={busy === 'csv'} disabled={!!busy}>{t('Export CSV')}</Button>
+            <Button onClick={() => exportRefs('json')} loading={busy === 'json'} disabled={!!busy}>{t('Export JSON')}</Button>
+            <Button onClick={() => exportRefs('ris')} loading={busy === 'ris'} disabled={!!busy}>{t('Export RIS')}</Button>
+            <Button onClick={() => exportRefs('bib')} loading={busy === 'bib'} disabled={!!busy}>{t('Export BibTeX')}</Button>
+            <Button onClick={() => exportRefs('xml')} loading={busy === 'xml'} disabled={!!busy}>{t('Export EndNote XML')}</Button>
           </div>
         </div>
       </div>
       <div className="border-t border-slate-200 pt-4">
-        <h3 className="font-semibold text-ink-900">Complete project backup</h3>
+        <h3 className="font-semibold text-ink-900">{t('Complete project backup')}</h3>
         <p className="mt-1 text-sm text-slate-600">
-          One JSON file with everything: project details and criteria, settings, references, decisions, exclusion reasons, notes, tags,
-          duplicate information, full screening history and the activity log. Restore it from <em>Projects → Import project</em>.
+          {t('One JSON file with everything: project details and criteria, settings, references, decisions, exclusion reasons, notes, tags, duplicate information, full screening history and the activity log. Restore it from')}{' '}<em>{t('Projects → Import project')}</em>.
         </p>
-        <Button className="mt-3" variant="primary" onClick={backup} loading={busy === 'backup'} disabled={!!busy}>Export project backup</Button>
+        <Button className="mt-3" variant="primary" onClick={backup} loading={busy === 'backup'} disabled={!!busy}>{t('Export project backup')}</Button>
       </div>
       {msg && <p role="status" className="text-sm text-ink-800">{msg}</p>}
       {error && <Alert>{error}</Alert>}

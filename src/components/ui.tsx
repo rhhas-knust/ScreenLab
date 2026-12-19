@@ -45,7 +45,7 @@ export function Spinner({ className = 'h-5 w-5', label }: { className?: string; 
         <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="4" />
         <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
       </svg>
-      <span className={label ? 'text-sm text-slate-600' : 'sr-only'}>{label ?? 'Loading'}</span>
+      <span className={label ? 'text-sm text-slate-600' : 'sr-only'}>{label ?? t('Loading')}</span>
     </span>
   );
 }
@@ -124,7 +124,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-label={label ?? 'Progress'}
+        aria-label={label ?? t('Progress')}
       >
         <div className="h-full rounded-full bg-lens-600 transition-[width]" style={{ width: `${pct}%` }} />
       </div>

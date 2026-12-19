@@ -12,6 +12,7 @@ import { friendlyError } from '../lib/errors';
 import { qk, useProject, useSettings, useStats } from '../lib/hooks';
 import { Alert, Button, Card, cx, Input, Label, Spinner, Stat, Textarea } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t } from '../lib/i18n';
 
 const BADGE: Record<string, { text: string; cls: string }> = {
   auto: { text: 'From your project', cls: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
@@ -21,7 +22,7 @@ const BADGE: Record<string, { text: string; cls: string }> = {
 };
 
 async function copyText(text: string, toast: ReturnType<typeof useToast>) {
-  try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Select the text and copy it manually', { kind: 'error' }); }
+  try { await navigator.clipboard.writeText(text); toast(t('Copied')); } catch { toast(t('Select the text and copy it manually'), { kind: 'error' }); }
 }
 
 function FieldCard({ f, value, status, edited, onChange, onReset }: {
@@ -36,14 +37,14 @@ function FieldCard({ f, value, status, edited, onChange, onReset }: {
           <h4 className="text-sm font-semibold text-ink-900">{f.label}</h4>
           <p className="text-xs text-slate-500">{f.asks}</p>
         </div>
-        <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium ring-1', b.cls)} data-testid="prospero-status">{b.text}</span>
+        <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium ring-1', b.cls)} data-testid="prospero-status">{t(b.text)}</span>
       </div>
       {!edited && f.note && <p className="text-xs text-slate-600">{f.note}</p>}
       <Textarea aria-label={f.label} rows={Math.min(12, Math.max(3, value.split('\n').length + 1))} value={value}
-        placeholder="Write your answer here" onChange={(e) => onChange(e.target.value)} />
+        placeholder={t('Write your answer here')} onChange={(e) => onChange(e.target.value)} />
       <div className="flex gap-2">
-        <Button size="sm" variant="secondary" disabled={!value.trim()} onClick={() => copyText(value, toast)}>Copy</Button>
-        {edited && f.draft && <Button size="sm" variant="ghost" onClick={onReset}>Use ScreenLab’s draft</Button>}
+        <Button size="sm" variant="secondary" disabled={!value.trim()} onClick={() => copyText(value, toast)}>{t('Copy')}</Button>
+        {edited && f.draft && <Button size="sm" variant="ghost" onClick={onReset}>{t('Use ScreenLab’s draft')}</Button>}
       </div>
     </Card>
   );
@@ -99,7 +100,7 @@ export function ProsperoTab({ projectId }: { projectId: string }) {
       await saveProspero(projectId, saved);
       await qc.invalidateQueries({ queryKey: qk.settings(projectId) });
       setDirty(false);
-      toast('Saved');
+      toast(t('Saved'));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     } finally {
@@ -114,34 +115,33 @@ export function ProsperoTab({ projectId }: { projectId: string }) {
     <div className="space-y-4" data-testid="prospero">
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold text-ink-900">PROSPERO registration helper</h2>
+          <h2 className="font-semibold text-ink-900">{t('PROSPERO registration helper')}</h2>
           <p className="text-sm text-slate-600">
-            A draft answer for each field of the PROSPERO form, built from your protocol, search log and decision log.
-            Edit anything, then copy each answer into PROSPERO. ScreenLab does not submit anything for you.
+            {t('A draft answer for each field of the PROSPERO form, built from your protocol, search log and decision log. Edit anything, then copy each answer into PROSPERO. ScreenLab does not submit anything for you.')}
           </p>
         </div>
         <Button variant="secondary" onClick={() => downloadText(`${safeFileName(title)}_PROSPERO_draft.txt`, prosperoToText(title, fields, saved), 'text/plain')}
-          data-testid="prospero-download">Download all</Button>
-        <Link to={`/p/${projectId}/methods/search-strategy`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="search-strategy-pdf">Search strategy PDF</Link>
-        <Link to={`/p/${projectId}/methods/protocol`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="protocol-pdf">Protocol PDF</Link>
-        <Button variant="primary" onClick={save} loading={busy} disabled={!dirty} data-testid="prospero-save">Save</Button>
+          data-testid="prospero-download">{t('Download all')}</Button>
+        <Link to={`/p/${projectId}/methods/search-strategy`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="search-strategy-pdf">{t('Search strategy PDF')}</Link>
+        <Link to={`/p/${projectId}/methods/protocol`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="protocol-pdf">{t('Protocol PDF')}</Link>
+        <Button variant="primary" onClick={save} loading={busy} disabled={!dirty} data-testid="prospero-save">{t('Save')}</Button>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Stat label="Ready" value={counts.ready} tone="include" />
-        <Stat label="Check" value={counts.check} tone="maybe" />
-        <Stat label="Need you" value={counts.missing} tone="exclude" />
+        <Stat label={t('Ready')} value={counts.ready} tone="include" />
+        <Stat label={t('Check')} value={counts.check} tone="maybe" />
+        <Stat label={t('Need you')} value={counts.missing} tone="exclude" />
       </div>
 
       <Card className="space-y-3 p-4">
-        <h3 className="text-sm font-semibold text-ink-900">Registration</h3>
+        <h3 className="text-sm font-semibold text-ink-900">{t('Registration')}</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <Label htmlFor="pr-id" hint="e.g. CRD420261234567">PROSPERO ID</Label>
+            <Label htmlFor="pr-id" hint={t('e.g. CRD420261234567')}>{t('PROSPERO ID')}</Label>
             <Input id="pr-id" value={saved.registration_id} onChange={(e) => update({ registration_id: e.target.value.trim() })} />
           </div>
           <div>
-            <Label htmlFor="pr-date" hint="Decisions from this date on are listed as possible amendments">Date submitted or registered</Label>
+            <Label htmlFor="pr-date" hint={t('Decisions from this date on are listed as possible amendments')}>{t('Date submitted or registered')}</Label>
             <Input id="pr-date" type="date" value={saved.registered_on ?? ''} onChange={(e) => update({ registered_on: e.target.value || null })} />
           </div>
         </div>
@@ -149,18 +149,18 @@ export function ProsperoTab({ projectId }: { projectId: string }) {
 
       <Card className="space-y-3 p-4" >
         <div className="flex items-center gap-2">
-          <h3 className="flex-1 text-sm font-semibold text-ink-900">Changes since registration</h3>
-          <Button size="sm" variant="secondary" disabled={!selected.length} onClick={() => copyText(amendmentText(selected), toast)}>Copy amendment text</Button>
+          <h3 className="flex-1 text-sm font-semibold text-ink-900">{t('Changes since registration')}</h3>
+          <Button size="sm" variant="secondary" disabled={!selected.length} onClick={() => copyText(amendmentText(selected), toast)}>{t('Copy amendment text')}</Button>
         </div>
         {!saved.registered_on && (
-          <Alert kind="info">Add the date you submitted to PROSPERO above. Until then every decision in your log is listed.</Alert>
+          <Alert kind="info">{t('Add the date you submitted to PROSPERO above. Until then every decision in your log is listed.')}</Alert>
         )}
         {changes.length === 0 ? (
-          <p className="text-sm text-slate-600">No decisions in your log{saved.registered_on ? ` since ${day(saved.registered_on)}` : ''}.</p>
+          <p className="text-sm text-slate-600">{t('No decisions in your log{v}.', { v: saved.registered_on ? ` since ${day(saved.registered_on)}` : '' })}</p>
         ) : (
           <>
             <p className="text-sm text-slate-600">
-              PROSPERO expects the record to be amended when eligibility criteria or methods change. Tick the decisions that changed your protocol.
+              {t('PROSPERO expects the record to be amended when eligibility criteria or methods change. Tick the decisions that changed your protocol.')}
             </p>
             <ul className="space-y-2" data-testid="prospero-amendments">
               {changes.map((d) => (
@@ -183,7 +183,7 @@ export function ProsperoTab({ projectId }: { projectId: string }) {
         <section key={s} className="space-y-3">
           <h3 className="pt-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">{s}</h3>
           {s === PROTOCOL_ONLY && (
-            <p className="text-sm text-slate-600">These are not on the PROSPERO form, but the protocol PDF needs them to cover every PRISMA-P item.</p>
+            <p className="text-sm text-slate-600">{t('These are not on the PROSPERO form, but the protocol PDF needs them to cover every PRISMA-P item.')}</p>
           )}
           {fields.filter((f) => f.section === s).map((f) => (
             <FieldCard key={f.key} f={f} value={answerFor(f, saved)} status={status(f)} edited={isEdited(f)}
@@ -195,12 +195,11 @@ export function ProsperoTab({ projectId }: { projectId: string }) {
 
       {dirty && (
         <div className="sticky bottom-3 flex justify-end">
-          <Button variant="primary" onClick={save} loading={busy} className="shadow-lg">Save changes</Button>
+          <Button variant="primary" onClick={save} loading={busy} className="shadow-lg">{t('Save changes')}</Button>
         </div>
       )}
       <p className="text-xs text-slate-500">
-        Field names follow the PROSPERO form and may be worded slightly differently there. Drafts are suggestions:
-        check every answer against your actual protocol before submitting.
+        {t('Field names follow the PROSPERO form and may be worded slightly differently there. Drafts are suggestions: check every answer against your actual protocol before submitting.')}
       </p>
     </div>
   );

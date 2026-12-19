@@ -34,7 +34,7 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
       if (reference.full_text_status === 'not_available') onLocalChange({ full_text_status: 'available' });
       toast(t('PDF uploaded'));
     } catch (e) {
-      toast(`Upload failed: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Upload failed: {e}', { e: friendlyError(e) }), { kind: 'error' });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -52,7 +52,7 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
       else window.location.href = u;
     } catch (e) {
       w?.close();
-      toast(`Could not open PDF: ${friendlyError(e)}`, { kind: 'error' });
+      toast(t('Could not open PDF: {e}', { e: friendlyError(e) }), { kind: 'error' });
     }
   };
 
@@ -79,7 +79,7 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
         )}
         <Button size="sm" onClick={() => fileRef.current?.click()} loading={uploading}>{t('Upload PDF')}</Button>
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => upload(e.target.files?.[0])} aria-label={t('Upload PDF')} />
-        <Button size="sm" variant="ghost" onClick={() => setEditingUrl((x) => !x)}>{reference.full_text_url ? 'Edit link' : 'Add link'}</Button>
+        <Button size="sm" variant="ghost" onClick={() => setEditingUrl((x) => !x)}>{reference.full_text_url ? t('Edit link') : t('Add link')}</Button>
       </div>
       {editingUrl && (
         <div className="flex gap-1">
@@ -95,14 +95,14 @@ export function FullTextPanel({ reference, projectId, onLocalChange }: {
               <span aria-hidden="true">📄</span>
               <span className="min-w-0 flex-1 truncate" title={f.file_name ?? ''}>{f.file_name}</span>
               <Button size="sm" variant="ghost" onClick={() => view(f.id)}>{t('View PDF')}</Button>
-              <Button size="sm" variant="ghost" aria-label={`Delete ${f.file_name}`} onClick={async () => {
-                if (!window.confirm(`Delete the uploaded PDF "${f.file_name}"?`)) return;
+              <Button size="sm" variant="ghost" aria-label={t('Delete {file_name}', { file_name: f.file_name })} onClick={async () => {
+                if (!window.confirm(t('Delete the uploaded PDF "{file_name}"?', { file_name: f.file_name }))) return;
                 try {
                   await deletePdf(f);
                   await files.refetch();
                   qc.invalidateQueries({ queryKey: ['refs', projectId] });
                 } catch (e) {
-                  toast(`Could not delete: ${friendlyError(e)}`, { kind: 'error' });
+                  toast(t('Could not delete: {e}', { e: friendlyError(e) }), { kind: 'error' });
                 }
               }}>✕</Button>
             </li>

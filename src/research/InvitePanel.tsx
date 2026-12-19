@@ -10,6 +10,7 @@ import { friendlyError } from '../lib/errors';
 import { fmtDate } from '../lib/hooks';
 import { Alert, Button, Card, Input, Label, Textarea } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { t, tn } from '../lib/i18n';
 
 const status = (r: RhInvite) => (r.responded_on ? 'responded' : r.send_count ? 'invited' : 'new');
 
@@ -36,13 +37,13 @@ export function InvitePanel({ project }: { project: RhProject }) {
 
   const add = async () => {
     const { people, bad } = parseInvitees(paste);
-    if (!people.length) { toast(bad.length ? `No email addresses found (e.g. “${bad[0]}”).` : 'Paste some email addresses first.', { kind: 'error' }); return; }
+    if (!people.length) { toast(bad.length ? t('No email addresses found (e.g. “{v}”).', { v: bad[0] }) : t('Paste some email addresses first.'), { kind: 'error' }); return; }
     setBusy('add');
     try {
       const n = await addInvites(project.id, people);
       await reload();
       setPaste('');
-      toast(`${n} added${people.length - n ? `, ${people.length - n} already on the list` : ''}${bad.length ? ` · ${bad.length} line${bad.length === 1 ? '' : 's'} without an email skipped` : ''}`);
+      toast(t('{n} added{v}{v2}', { n, v: people.length - n ? t(', {v} already on the list', { v: people.length - n }) : '', v2: bad.length ? ` · ${bad.length} line${bad.length === 1 ? '' : 's'} without an email skipped` : '' }));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     } finally {
@@ -51,7 +52,7 @@ export function InvitePanel({ project }: { project: RhProject }) {
   };
   const send = async (kind: 'invite' | 'reminder', list: RhInvite[]) => {
     if (!list.length) return;
-    if (!window.confirm(`Email ${kind === 'reminder' ? 'a reminder' : 'an invitation'} to ${list.length} ${list.length === 1 ? 'person' : 'people'}?`)) return;
+    if (!window.confirm(t('Email {v} to {n} {v2}?', { v: kind === 'reminder' ? t('a reminder') : t('an invitation'), n: list.length, v2: list.length === 1 ? t('person') : t('people') }))) return;
     setBusy(kind);
     try {
       let sent = 0, failed = 0;
@@ -60,7 +61,7 @@ export function InvitePanel({ project }: { project: RhProject }) {
         sent += r.sent; failed += r.failed.length;
       }
       await reload();
-      toast(`${sent} ${kind === 'reminder' ? 'reminder' : 'invitation'}${sent === 1 ? '' : 's'} sent${failed ? ` · ${failed} failed` : ''}`, failed ? { kind: 'error' } : undefined);
+      toast(tn(sent, '{sent} {v} sent{v2}', '{sent} {v}s sent{v2}', { sent, v: kind === 'reminder' ? t('reminder') : t('invitation'), v2: failed ? ` · ${failed} failed` : '' }), failed ? { kind: 'error' } : undefined);
     } catch (e) {
       if (e instanceof InviteError && e.code === 'not_configured') setNotSetUp(e.message);
       else toast(e instanceof Error ? e.message : friendlyError(e), { kind: 'error' });
@@ -69,11 +70,11 @@ export function InvitePanel({ project }: { project: RhProject }) {
     }
   };
   const remove = async (r: RhInvite) => {
-    if (!window.confirm(`Remove ${r.email} from the list? Their link stops working.`)) return;
+    if (!window.confirm(t('Remove {email} from the list? Their link stops working.', { email: r.email }))) return;
     try { await deleteInvite(r.id); await reload(); } catch (e) { toast(friendlyError(e), { kind: 'error' }); }
   };
   const copy = async (r: RhInvite) => {
-    try { await navigator.clipboard.writeText(inviteUrl(project.id, r.token)); toast('Personal link copied'); } catch { toast('Could not copy the link.', { kind: 'error' }); }
+    try { await navigator.clipboard.writeText(inviteUrl(project.id, r.token)); toast(t('Personal link copied')); } catch { toast(t('Could not copy the link.'), { kind: 'error' }); }
   };
   const csv = () => downloadText(`${safeFileName(project.title)}_invitation_links.csv`, '﻿' + Papa.unparse([
     ['Name', 'Email', 'Personal link', 'Status', 'Last emailed', 'Responded on'],
@@ -85,64 +86,64 @@ export function InvitePanel({ project }: { project: RhProject }) {
   return (
     <div data-testid="rh-invites"><Card className="space-y-3 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 font-semibold text-ink-900">Invite people by email</h2>
-        {rows.length > 0 && <span className="text-sm text-slate-600" data-testid="rh-invite-stats">{rows.length} on the list · {responded} responded</span>}
-        <Button size="sm" variant="secondary" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid="rh-invites-toggle">{open ? 'Hide' : rows.length ? 'Manage' : 'Set up'}</Button>
+        <h2 className="flex-1 font-semibold text-ink-900">{t('Invite people by email')}</h2>
+        {rows.length > 0 && <span className="text-sm text-slate-600" data-testid="rh-invite-stats">{t('{n} on the list · {responded} responded', { n: rows.length, responded })}</span>}
+        <Button size="sm" variant="secondary" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid="rh-invites-toggle">{open ? t('Hide') : rows.length ? t('Manage') : t('Set up')}</Button>
       </div>
       {!open ? (
-        <p className="text-xs text-slate-500">Each person gets a personal link, so you can see who has responded and remind only the others. Their answers stay anonymous: ResearchHub records only that a person responded, never which response is theirs.</p>
+        <p className="text-xs text-slate-500">{t('Each person gets a personal link, so you can see who has responded and remind only the others. Their answers stay anonymous: ResearchHub records only that a person responded, never which response is theirs.')}</p>
       ) : (
         <div className="space-y-3">
           <div>
-            <Label htmlFor="rh-inv-paste" hint="(one per line — “Name, email”, “Name <email>” or just the email; you can paste from Excel)">Add people</Label>
+            <Label htmlFor="rh-inv-paste" hint={t('(one per line — “Name, email”, “Name <email>” or just the email; you can paste from Excel)')}>{t('Add people')}</Label>
             <Textarea id="rh-inv-paste" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'Ama Mensah, ama@example.com\nkofi@example.com'} />
-            <Button size="sm" className="mt-2" onClick={add} loading={busy === 'add'} data-testid="rh-inv-add">Add to the list</Button>
+            <Button size="sm" className="mt-2" onClick={add} loading={busy === 'add'} data-testid="rh-inv-add">{t('Add to the list')}</Button>
           </div>
           <details className="text-sm">
-            <summary className="cursor-pointer font-medium text-slate-700">Email wording</summary>
+            <summary className="cursor-pointer font-medium text-slate-700">{t('Email wording')}</summary>
             <div className="mt-2 space-y-2">
-              <Input aria-label="Email subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={defaultSubject('invite', project.title)} maxLength={200} />
-              <Textarea aria-label="Email message" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={defaultMessage('invite')} maxLength={5000} />
-              <p className="text-xs text-slate-500">Each email starts “Dear [name],” and ends with a button for the person’s own link. Leave these blank to use the standard wording (reminders get reminder wording).</p>
+              <Input aria-label={t('Email subject')} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={defaultSubject('invite', project.title)} maxLength={200} />
+              <Textarea aria-label={t('Email message')} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={defaultMessage('invite')} maxLength={5000} />
+              <p className="text-xs text-slate-500">{t('Each email starts “Dear [name],” and ends with a button for the person’s own link. Leave these blank to use the standard wording (reminders get reminder wording).')}</p>
             </div>
           </details>
           {notSetUp && (
             <Alert kind="warning">
-              <p className="font-medium">Email sending is not switched on for this ScreenLab yet.</p>
-              <p className="mt-1 text-sm">{notSetUp} Until then: download the links for a mail merge in Gmail or Outlook, or use the “Email app” and WhatsApp buttons next to each person.</p>
+              <p className="font-medium">{t('Email sending is not switched on for this ScreenLab yet.')}</p>
+              <p className="mt-1 text-sm">{t('{notSetUp} Until then: download the links for a mail merge in Gmail or Outlook, or use the “Email app” and WhatsApp buttons next to each person.', { notSetUp })}</p>
             </Alert>
           )}
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => send('invite', fresh)} disabled={!fresh.length || project.status !== 'active'} loading={busy === 'invite'} data-testid="rh-inv-send">
-              Email invitations{fresh.length ? ` (${fresh.length} new)` : ''}
+              {t('Email invitations')}{fresh.length ? ` (${fresh.length} new)` : ''}
             </Button>
             <Button variant="secondary" onClick={() => send('reminder', waiting)} disabled={!waiting.length || project.status !== 'active'} loading={busy === 'reminder'} data-testid="rh-inv-remind">
-              Send reminders{waiting.length ? ` (${waiting.length} not responded)` : ''}
+              {t('Send reminders')}{waiting.length ? ` (${waiting.length} not responded)` : ''}
             </Button>
-            <Button variant="ghost" onClick={csv} disabled={!rows.length}>Download links (CSV)</Button>
+            <Button variant="ghost" onClick={csv} disabled={!rows.length}>{t('Download links (CSV)')}</Button>
           </div>
-          {project.status !== 'active' && <p className="text-xs text-amber-800">The questionnaire is closed, so emails are paused. Reopen it to send.</p>}
+          {project.status !== 'active' && <p className="text-xs text-amber-800">{t('The questionnaire is closed, so emails are paused. Reopen it to send.')}</p>}
           {rows.length > 0 && (
             <div className="max-h-80 overflow-auto rounded-lg border border-slate-200">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-slate-50 text-xs text-slate-600">
-                  <tr><th className="px-2 py-1.5 text-left">Person</th><th className="px-2 py-1.5 text-left">Status</th><th className="px-2 py-1.5"><span className="sr-only">Actions</span></th></tr>
+                  <tr><th className="px-2 py-1.5 text-left">{t('Person')}</th><th className="px-2 py-1.5 text-left">{t('Status')}</th><th className="px-2 py-1.5"><span className="sr-only">{t('Actions')}</span></th></tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id} className="border-t border-slate-100 align-top" data-testid="rh-invite-row">
                       <td className="px-2 py-1.5"><div className="font-medium text-slate-800">{r.name ?? r.email}</div>{r.name && <div className="text-xs text-slate-500">{r.email}</div>}</td>
                       <td className="px-2 py-1.5 text-xs whitespace-nowrap">
-                        {r.responded_on ? <span className="font-medium text-emerald-700">Responded {fmtDate(`${r.responded_on.slice(0, 10)}T12:00:00`, false)}</span>
-                          : r.send_count ? <span className="text-slate-700">Emailed {r.send_count}× · last {fmtDate(r.last_sent_at, false)}</span>
-                            : <span className="text-slate-500">Not emailed yet</span>}
+                        {r.responded_on ? <span className="font-medium text-emerald-700">{t('Responded {v}', { v: fmtDate(`${r.responded_on.slice(0, 10)}T12:00:00`, false) })}</span>
+                          : r.send_count ? <span className="text-slate-700">{t('Emailed {send_count}× · last {last_sent_at}', { send_count: r.send_count, last_sent_at: fmtDate(r.last_sent_at, false) })}</span>
+                            : <span className="text-slate-500">{t('Not emailed yet')}</span>}
                       </td>
                       <td className="px-2 py-1.5 text-right whitespace-nowrap">
-                        <button type="button" className="text-xs text-ink-700 underline" onClick={() => copy(r)}>Copy link</button>
-                        <a className="ml-2 text-xs text-ink-700 underline" href={mailto(r, r.send_count ? 'reminder' : 'invite')}>Email app</a>
+                        <button type="button" className="text-xs text-ink-700 underline" onClick={() => copy(r)}>{t('Copy link')}</button>
+                        <a className="ml-2 text-xs text-ink-700 underline" href={mailto(r, r.send_count ? 'reminder' : 'invite')}>{t('Email app')}</a>
                         <a className="ml-2 text-xs text-ink-700 underline" target="_blank" rel="noreferrer"
-                          href={`https://wa.me/?text=${encodeURIComponent(`${message || defaultMessage(r.send_count ? 'reminder' : 'invite')}\n${inviteUrl(project.id, r.token)}`)}`}>WhatsApp</a>
-                        <button type="button" className="ml-2 text-xs text-rose-700 underline" onClick={() => remove(r)}>Remove</button>
+                          href={`https://wa.me/?text=${encodeURIComponent(`${message || defaultMessage(r.send_count ? 'reminder' : 'invite')}\n${inviteUrl(project.id, r.token)}`)}`}>{t('WhatsApp')}</a>
+                        <button type="button" className="ml-2 text-xs text-rose-700 underline" onClick={() => remove(r)}>{t('Remove')}</button>
                       </td>
                     </tr>
                   ))}

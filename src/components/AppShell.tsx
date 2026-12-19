@@ -9,7 +9,7 @@ import { cx } from './ui';
 import { outbox } from '../lib/outbox';
 import { promptInstall, useInstallOption } from '../lib/install';
 import { useToast } from './Toast';
-import { LANGUAGES, setLang, t, useLang, type Lang } from '../lib/i18n';
+import { LANGUAGES, setLang, t, tx, type Lang, useLang } from '../lib/i18n';
 import { forgetInvite, pendingInvite } from '../lib/api/invites';
 import { autoSnapshotOnce } from '../lib/api/snapshots';
 import {
@@ -137,11 +137,11 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
           )}
           <Link to="/projects" className="flex shrink-0 items-center gap-2" aria-label={t('ScreenLab — my projects')}>
             <LogoMark className="h-7 w-7" />
-            <span className="hidden text-base font-bold tracking-tight text-ink-900 sm:inline">Screen<span className="text-lens-700">Lab</span></span>
+            <span className="hidden text-base font-bold tracking-tight text-ink-900 sm:inline">{tx('Screen{b}', { b: <span className="text-lens-700">{t('Lab')}</span> })}</span>
           </Link>
           <nav aria-label={t('Main')} className="ms-2 hidden items-center gap-1 sm:flex">
             <NavLink to="/projects" end className={topLink}>{t('Projects')}</NavLink>
-            <NavLink to="/research" className={topLink}>ResearchHub</NavLink>
+            <NavLink to="/research" className={topLink}>{t('ResearchHub')}</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">
             <SyncIndicator />
@@ -163,7 +163,7 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
                     <div className="truncate px-3 py-2 text-xs text-slate-500">{t('Signed in as')}<br /><span className="text-sm text-slate-800">{user?.email}</span></div>
                     <div className="border-t border-slate-100 sm:hidden">
                       <Link role="menuitem" to="/projects" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50"><IconFolder size={16} /> {t('Projects')}</Link>
-                      <Link role="menuitem" to="/research" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50"><IconClipboard size={16} /> ResearchHub</Link>
+                      <Link role="menuitem" to="/research" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-slate-50"><IconClipboard size={16} />{' '}{t('ResearchHub')}</Link>
                     </div>
                     <div className="border-t border-slate-100 px-3 py-2" onClick={(e) => e.stopPropagation()}>
                       <label className="flex items-center gap-2 text-sm text-slate-700">

@@ -11,7 +11,7 @@ import { qk } from '../lib/hooks';
 import type { Project, ProjectSettings, Reference } from '../lib/types';
 import { Alert, Button, Label, Textarea, cx } from './ui';
 import { useToast } from './Toast';
-import { t, tx } from '../lib/i18n';
+import { t, tn, tx } from '../lib/i18n';
 
 /** Highlight style per PICO element (colour plus a letter, so it is never colour-only). */
 export const PICO_MARK: Record<PicoKey, string> = {
@@ -58,8 +58,8 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
         ))}
       </ul>
       <p className="mt-1.5 font-medium text-ink-900" data-testid="pico-summary">
-        {found.length} of {results.length} element{results.length === 1 ? '' : 's'} found
-        {missing.length > 0 && <span className="font-normal text-slate-600"> — not found: {missing.map((m) => m.label).join(', ')}</span>}
+        {tn(results.length, '{found} of {n} element found', '{found} of {n} elements found', { found: found.length })}
+        {missing.length > 0 && <span className="font-normal text-slate-600">{' '}{t('— not found:')}{' '}{missing.map((m) => m.label).join(', ')}</span>}
       </p>
       <p className="mt-1 text-slate-500">
         {t('Keyword matches only — an element can be described in other words, so check the abstract. The decision is yours.')}
@@ -74,7 +74,7 @@ export function PicoLetters({ reference, terms }: { reference: Pick<Reference, '
   if (!results.length) return null;
   const title = results.map((r) => `${r.label}: ${r.found.length ? r.found.join(', ') : 'not found'}`).join('\n');
   return (
-    <span title={title} aria-label={`PICO: ${results.filter((r) => r.found.length).length} of ${results.length} found`} className="inline-flex gap-0.5">
+    <span title={title} aria-label={t('PICO: {n} of {n2} found', { n: results.filter((r) => r.found.length).length, n2: results.length })} className="inline-flex gap-0.5">
       {results.map((r) => (
         <span key={r.key} className={r.found.length ? PICO_MARK[r.key] + ' font-bold' : 'px-0.5 text-slate-300 line-through'}>{r.key}</span>
       ))}
@@ -118,9 +118,7 @@ export function PicoKeywordsEditor({ project, settings }: { project: Project; se
       }
     }
     setText(next);
-    toast(added
-      ? `${added} suggested keyword${added === 1 ? '' : 's'} added — please review them and add synonyms before saving.`
-      : anyWritten ? 'No new keywords found in your PICO.' : 'Write your PICO under “Project settings” first.');
+    toast(added ? tn(added, '{added} suggested keyword added — please review them and add synonyms before saving.', '{added} suggested keywords added — please review them and add synonyms before saving.', { added }) : anyWritten ? t('No new keywords found in your PICO.') : t('Write your PICO under “Project settings” first.'));
   };
 
   const save = async () => {
@@ -161,7 +159,7 @@ export function PicoKeywordsEditor({ project, settings }: { project: Project; se
         {PICO_KEYS.map((k) => (
           <div key={k}>
             <Label htmlFor={`pico-${k}`}><span className={PICO_MARK[k]}>{k}</span> {t('{element} keywords', { element: t(PICO_LABELS[k]) })}</Label>
-            {written(k) && <p className="mb-1 line-clamp-2 text-xs text-slate-500" title={written(k)}>Your protocol: {written(k)}</p>}
+            {written(k) && <p className="mb-1 line-clamp-2 text-xs text-slate-500" title={written(k)}>{t('Your protocol: {k}', { k: written(k) })}</p>}
             <Textarea id={`pico-${k}`} rows={4} value={text[k]} onChange={(e) => setText({ ...text, [k]: e.target.value })} placeholder={PLACEHOLDER[k]} />
           </div>
         ))}

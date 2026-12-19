@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast';
 import { PrismaDiagram, svgMarkup, svgToPng } from './PrismaDiagram';
 import { getProgress, xk } from '../lib/api/extraction';
 import { readForm, tierCounts } from '../lib/extraction/form';
+import { t } from '../lib/i18n';
 
 const FIELDS: { key: keyof PrismaManual; label: string; hint: string }[] = [
   { key: 'duplicates_before_import', label: 'Duplicates removed before import', hint: 'e.g. removed in Rayyan, EndNote or Zotero before the records reached ScreenLab' },
@@ -50,7 +51,7 @@ export function PrismaTab({ projectId, title }: { projectId: string; title: stri
     try {
       await savePrismaManual(projectId, manual);
       await qc.invalidateQueries({ queryKey: qk.settings(projectId) });
-      toast('Saved');
+      toast(t('Saved'));
     } catch (e) {
       toast(friendlyError(e), { kind: 'error' });
     } finally {
@@ -69,7 +70,7 @@ export function PrismaTab({ projectId, title }: { projectId: string; title: stri
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch {
-      toast('Could not make the PNG. Download the SVG instead.', { kind: 'error' });
+      toast(t('Could not make the PNG. Download the SVG instead.'), { kind: 'error' });
     }
   };
 
@@ -77,12 +78,12 @@ export function PrismaTab({ projectId, title }: { projectId: string; title: stri
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-2 print:hidden">
         <div className="flex-1">
-          <h2 className="font-semibold text-ink-900">PRISMA 2020 flow diagram</h2>
-          <p className="text-sm text-slate-600">Drawn from the records and decisions in this project and your search log. It updates as you screen.</p>
+          <h2 className="font-semibold text-ink-900">{t('PRISMA 2020 flow diagram')}</h2>
+          <p className="text-sm text-slate-600">{t('Drawn from the records and decisions in this project and your search log. It updates as you screen.')}</p>
         </div>
-        <Button variant="secondary" onClick={downloadSvg} data-testid="prisma-svg">Download SVG</Button>
-        <Button variant="secondary" onClick={downloadPng}>Download PNG</Button>
-        <Button variant="ghost" onClick={() => window.print()}>Print</Button>
+        <Button variant="secondary" onClick={downloadSvg} data-testid="prisma-svg">{t('Download SVG')}</Button>
+        <Button variant="secondary" onClick={downloadPng}>{t('Download PNG')}</Button>
+        <Button variant="ghost" onClick={() => window.print()}>{t('Print')}</Button>
       </div>
 
       {warnings.length > 0 && (
@@ -98,11 +99,11 @@ export function PrismaTab({ projectId, title }: { projectId: string; title: stri
       </Card>
 
       <Card className="space-y-3 p-4 print:hidden">
-        <h3 className="text-sm font-semibold text-ink-900">Numbers ScreenLab cannot see</h3>
+        <h3 className="text-sm font-semibold text-ink-900">{t('Numbers ScreenLab cannot see')}</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FIELDS.map((f) => (
             <div key={f.key}>
-              <Label htmlFor={`pm-${f.key}`} hint={f.hint}>{f.label}</Label>
+              <Label htmlFor={`pm-${f.key}`} hint={t(f.hint)}>{t(f.label)}</Label>
               <Input id={`pm-${f.key}`} inputMode="numeric" className="max-w-40"
                 value={manual[f.key] ?? ''}
                 onChange={(e) => {
@@ -112,10 +113,9 @@ export function PrismaTab({ projectId, title }: { projectId: string; title: stri
             </div>
           ))}
         </div>
-        <Button variant="primary" onClick={save} loading={saving} data-testid="prisma-save">Save numbers</Button>
+        <Button variant="primary" onClick={save} loading={saving} data-testid="prisma-save">{t('Save numbers')}</Button>
         <p className="text-xs text-slate-500">
-          Full-text exclusions with reasons such as “Full text unavailable” are shown as reports not retrieved, as PRISMA 2020 asks.
-          Records from other sources counted on the Statistics page appear under identification.
+          {t('Full-text exclusions with reasons such as “Full text unavailable” are shown as reports not retrieved, as PRISMA 2020 asks. Records from other sources counted on the Statistics page appear under identification.')}
         </p>
       </Card>
     </div>

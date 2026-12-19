@@ -49,7 +49,7 @@ export function TagChip({ name, color = 'slate', onRemove }: { name: string; col
     <span className={cx('inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium', TAG_STYLES[color] ?? TAG_STYLES.slate)}>
       <span aria-hidden="true">#</span>{name}
       {onRemove && (
-        <button type="button" onClick={onRemove} className="ml-0.5 rounded px-0.5 hover:bg-black/10" aria-label={`Remove tag ${name}`}>✕</button>
+        <button type="button" onClick={onRemove} className="ml-0.5 rounded px-0.5 hover:bg-black/10" aria-label={t('Remove tag {name}', { name })}>✕</button>
       )}
     </span>
   );

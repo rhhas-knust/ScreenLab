@@ -1,5 +1,6 @@
 import type { FormStatus } from '../lib/api/research';
 import { cx } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const META: Record<FormStatus, { label: string; cls: string }> = {
   draft: { label: 'Draft', cls: 'bg-slate-100 text-slate-700 border-slate-300' },
@@ -9,5 +10,5 @@ const META: Record<FormStatus, { label: string; cls: string }> = {
 
 export function StatusBadge({ status }: { status: FormStatus }) {
   const m = META[status];
-  return <span className={cx('inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', m.cls)} data-testid="rh-status">{m.label}</span>;
+  return <span className={cx('inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', m.cls)} data-testid="rh-status">{t(m.label)}</span>;
 }

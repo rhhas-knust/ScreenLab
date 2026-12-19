@@ -54,7 +54,7 @@ export function DashboardPage() {
             <div className="mt-2"><ProgressBar value={s.ta_screened} max={s.after_dedup} label={t('Title/abstract screening progress')} /></div>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               <Stat flat label={t('Total records')} value={fmt(s.total)} />
-              <Stat flat label={t('Duplicates')} value={fmt(s.duplicates_removed)} sub={s.possible_duplicates ? `${fmt(s.possible_duplicates)} to review` : 'removed'} tone="muted" />
+              <Stat flat label={t('Duplicates')} value={fmt(s.duplicates_removed)} sub={s.possible_duplicates ? t('{possible_duplicates} to review', { possible_duplicates: fmt(s.possible_duplicates) }) : t('removed')} tone="muted" />
               <Stat flat label={t('Unscreened')} value={fmt(s.ta_unscreened)} />
               <Stat flat label={t('Screened')} value={fmt(s.ta_screened)} />
               <Stat flat label={t('✓ Included')} value={fmt(s.ta_include)} tone="include" />

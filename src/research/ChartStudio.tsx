@@ -8,6 +8,7 @@ import { downloadBlob, downloadText, safeFileName } from '../lib/export/formats'
 import { Button, Card, Input, Label, Select, cx } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { StudioFigure, svgMarkup, svgToPng } from './StudioFigure';
+import { t, tx } from '../lib/i18n';
 
 interface LogLine { kind: 'in' | 'out' | 'err'; text: string }
 
@@ -98,7 +99,7 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
   const empty = chart.model.kind === 'empty';
   const png = async () => {
     if (!svgRef.current) return;
-    try { downloadBlob(`${base}.png`, await svgToPng(svgRef.current)); } catch { toast('Could not make the PNG in this browser. Try the SVG.', { kind: 'error' }); }
+    try { downloadBlob(`${base}.png`, await svgToPng(svgRef.current)); } catch { toast(t('Could not make the PNG in this browser. Try the SVG.'), { kind: 'error' }); }
   };
   const svg = () => svgRef.current && downloadText(`${base}.svg`, svgMarkup(svgRef.current), 'image/svg+xml');
   const csv = () => downloadText(`${base}_data.csv`, '﻿' + Papa.unparse(chart.table.map((row) => row.map(String))), 'text/csv');
@@ -113,24 +114,24 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
     <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]" data-testid="rh-studio">
       <Card className="space-y-3 p-4">
         <div>
-          <Label htmlFor="st-type">Chart</Label>
+          <Label htmlFor="st-type">{t('Chart')}</Label>
           <Select id="st-type" value={spec.type} onChange={(e) => changeType(e.target.value as ChartType)} data-testid="rh-studio-type">
-            {CHART_TYPES.map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
+            {CHART_TYPES.map((ct) => <option key={ct.type} value={ct.type}>{t(ct.label)}</option>)}
           </Select>
-          <p className="mt-1 text-xs text-slate-500">Needs {typeInfo.needs}. MATLAB: <code>{typeInfo.matlab}</code></p>
+          <p className="mt-1 text-xs text-slate-500">{tx('Needs {needs}. MATLAB: {b}', { needs: typeInfo.needs, b: <code>{typeInfo.matlab}</code> })}</p>
         </div>
 
         {(spec.type === 'bar' || spec.type === 'barh' || spec.type === 'pie') && (
           <>
             <div>
-              <Label htmlFor="st-x">Question</Label>
+              <Label htmlFor="st-x">{t('Question')}</Label>
               <Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value, title: undefined })}>
                 {(spec.type === 'pie' ? cats.filter((v) => v.kind !== 'multi') : cats).map(opt)}
               </Select>
             </div>
             {spec.type !== 'pie' && (
               <div>
-                <Label htmlFor="st-g">Split by (optional)</Label>
+                <Label htmlFor="st-g">{t('Split by (optional)')}</Label>
                 <Select id="st-g" value={spec.group ?? ''} onChange={(e) => set({ group: e.target.value || undefined })}>
                   <option value="">— none —</option>
                   {cats.filter((v) => v.name !== spec.x).map(opt)}
@@ -142,13 +143,13 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
         {spec.type === 'histogram' && (
           <>
             <div>
-              <Label htmlFor="st-x">Question</Label>
+              <Label htmlFor="st-x">{t('Question')}</Label>
               <Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value, title: undefined })}>{nums.map(opt)}</Select>
             </div>
             {!findVar(ds, spec.x)?.scale && (
               <div>
-                <Label htmlFor="st-bins">Number of bins</Label>
-                <Input id="st-bins" type="number" min={1} max={50} value={spec.bins ?? ''} placeholder="auto" onChange={(e) => set({ bins: e.target.value ? Number(e.target.value) : undefined })} />
+                <Label htmlFor="st-bins">{t('Number of bins')}</Label>
+                <Input id="st-bins" type="number" min={1} max={50} value={spec.bins ?? ''} placeholder={t('auto')} onChange={(e) => set({ bins: e.target.value ? Number(e.target.value) : undefined })} />
               </div>
             )}
           </>
@@ -156,11 +157,11 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
         {(spec.type === 'box' || spec.type === 'means') && (
           <>
             <div>
-              <Label htmlFor="st-y">Values (number)</Label>
+              <Label htmlFor="st-y">{t('Values (number)')}</Label>
               <Select id="st-y" value={r.value} onChange={(e) => setValue(e.target.value)}>{nums.map(opt)}</Select>
             </div>
             <div>
-              <Label htmlFor="st-g">Split by{spec.type === 'box' ? ' (optional)' : ''}</Label>
+              <Label htmlFor="st-g">{t('Split by{v}', { v: spec.type === 'box' ? ' ' + t('(optional)') : '' })}</Label>
               <Select id="st-g" value={r.by} onChange={(e) => setBy(e.target.value)}>
                 {spec.type === 'box' && <option value="">— none —</option>}
                 {cats.filter((v) => v.name !== r.value).map(opt)}
@@ -170,10 +171,10 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
         )}
         {spec.type === 'scatter' && (
           <>
-            <div><Label htmlFor="st-x">X axis</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{nums.map(opt)}</Select></div>
-            <div><Label htmlFor="st-y">Y axis</Label><Select id="st-y" value={spec.y ?? ''} onChange={(e) => set({ y: e.target.value })}>{nums.map(opt)}</Select></div>
+            <div><Label htmlFor="st-x">{t('X axis')}</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{nums.map(opt)}</Select></div>
+            <div><Label htmlFor="st-y">{t('Y axis')}</Label><Select id="st-y" value={spec.y ?? ''} onChange={(e) => set({ y: e.target.value })}>{nums.map(opt)}</Select></div>
             <div>
-              <Label htmlFor="st-g">Colour by (optional)</Label>
+              <Label htmlFor="st-g">{t('Colour by (optional)')}</Label>
               <Select id="st-g" value={spec.group ?? ''} onChange={(e) => set({ group: e.target.value || undefined })}>
                 <option value="">— none —</option>
                 {cats.filter((v) => v.kind !== 'multi').map(opt)}
@@ -182,33 +183,33 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
           </>
         )}
         {spec.type === 'line' && (
-          <div><Label htmlFor="st-x">Date</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{dates.map(opt)}</Select></div>
+          <div><Label htmlFor="st-x">{t('Date')}</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{dates.map(opt)}</Select></div>
         )}
         {spec.type === 'heatmap' && (
           <>
-            <div><Label htmlFor="st-x">Rows</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{cats.map(opt)}</Select></div>
-            <div><Label htmlFor="st-y">Columns</Label><Select id="st-y" value={spec.y ?? ''} onChange={(e) => set({ y: e.target.value })}>{cats.filter((v) => v.name !== spec.x).map(opt)}</Select></div>
+            <div><Label htmlFor="st-x">{t('Rows')}</Label><Select id="st-x" value={spec.x} onChange={(e) => set({ x: e.target.value })}>{cats.map(opt)}</Select></div>
+            <div><Label htmlFor="st-y">{t('Columns')}</Label><Select id="st-y" value={spec.y ?? ''} onChange={(e) => set({ y: e.target.value })}>{cats.filter((v) => v.name !== spec.x).map(opt)}</Select></div>
           </>
         )}
 
         <div className="space-y-1.5 text-sm">
           {(spec.type === 'bar' || spec.type === 'barh') && (
             <>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.percent} onChange={(e) => set({ percent: e.target.checked })} /> Show percentages</label>
-              {spec.group ? <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.stacked} onChange={(e) => set({ stacked: e.target.checked })} /> Stacked</label>
-                : <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.sort} onChange={(e) => set({ sort: e.target.checked })} /> Sort largest first</label>}
+              <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.percent} onChange={(e) => set({ percent: e.target.checked })} />{' '}{t('Show percentages')}</label>
+              {spec.group ? <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.stacked} onChange={(e) => set({ stacked: e.target.checked })} />{' '}{t('Stacked')}</label>
+                : <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.sort} onChange={(e) => set({ sort: e.target.checked })} />{' '}{t('Sort largest first')}</label>}
             </>
           )}
-          {spec.type === 'scatter' && <label className="flex items-center gap-2"><input type="checkbox" checked={spec.fit !== false} onChange={(e) => set({ fit: e.target.checked })} /> Trend line</label>}
-          {spec.type === 'line' && <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.cumulative} onChange={(e) => set({ cumulative: e.target.checked })} /> Cumulative</label>}
+          {spec.type === 'scatter' && <label className="flex items-center gap-2"><input type="checkbox" checked={spec.fit !== false} onChange={(e) => set({ fit: e.target.checked })} />{' '}{t('Trend line')}</label>}
+          {spec.type === 'line' && <label className="flex items-center gap-2"><input type="checkbox" checked={!!spec.cumulative} onChange={(e) => set({ cumulative: e.target.checked })} />{' '}{t('Cumulative')}</label>}
         </div>
 
         <details className="text-sm">
-          <summary className="cursor-pointer font-medium text-slate-700">Title and axis labels</summary>
+          <summary className="cursor-pointer font-medium text-slate-700">{t('Title and axis labels')}</summary>
           <div className="mt-2 space-y-2">
-            <Input aria-label="Chart title" placeholder={chart.title || 'Title'} value={spec.title ?? ''} onChange={(e) => set({ title: e.target.value || undefined })} />
-            <Input aria-label="X axis label" placeholder="X axis label" value={spec.xlabel ?? ''} onChange={(e) => set({ xlabel: e.target.value || undefined })} />
-            <Input aria-label="Y axis label" placeholder="Y axis label" value={spec.ylabel ?? ''} onChange={(e) => set({ ylabel: e.target.value || undefined })} />
+            <Input aria-label={t('Chart title')} placeholder={chart.title || t('Title')} value={spec.title ?? ''} onChange={(e) => set({ title: e.target.value || undefined })} />
+            <Input aria-label={t('X axis label')} placeholder={t('X axis label')} value={spec.xlabel ?? ''} onChange={(e) => set({ xlabel: e.target.value || undefined })} />
+            <Input aria-label={t('Y axis label')} placeholder={t('Y axis label')} value={spec.ylabel ?? ''} onChange={(e) => set({ ylabel: e.target.value || undefined })} />
           </div>
         </details>
       </Card>
@@ -222,16 +223,16 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="secondary" onClick={png} disabled={empty} data-testid="rh-studio-png">PNG image</Button>
-            <Button size="sm" variant="secondary" onClick={svg} disabled={empty}>SVG</Button>
-            <Button size="sm" variant="secondary" onClick={csv} disabled={empty}>Chart data (CSV)</Button>
-            <Button size="sm" variant="ghost" onClick={() => setShowTable((v) => !v)} disabled={empty} aria-expanded={showTable}>{showTable ? 'Hide table' : 'Show as table'}</Button>
+            <Button size="sm" variant="secondary" onClick={png} disabled={empty} data-testid="rh-studio-png">{t('PNG image')}</Button>
+            <Button size="sm" variant="secondary" onClick={svg} disabled={empty}>{t('SVG')}</Button>
+            <Button size="sm" variant="secondary" onClick={csv} disabled={empty}>{t('Chart data (CSV)')}</Button>
+            <Button size="sm" variant="ghost" onClick={() => setShowTable((v) => !v)} disabled={empty} aria-expanded={showTable}>{showTable ? t('Hide table') : t('Show as table')}</Button>
             <span className="flex-1" />
-            {onPin && <Button size="sm" variant="secondary" onClick={() => onPin(spec)} disabled={empty} data-testid="rh-studio-pin">Pin to dashboard</Button>}
-            <Button size="sm" onClick={pack} disabled={empty} data-testid="rh-studio-pack">Download for MATLAB / R / SPSS / Stata</Button>
+            {onPin && <Button size="sm" variant="secondary" onClick={() => onPin(spec)} disabled={empty} data-testid="rh-studio-pin">{t('Pin to dashboard')}</Button>}
+            <Button size="sm" onClick={pack} disabled={empty} data-testid="rh-studio-pack">{t('Download for MATLAB / R / SPSS / Stata')}</Button>
           </div>
           <p className="text-xs text-slate-500">
-            The zip holds data.csv, a codebook and a script for each program that redraws this chart. Just the script:{' '}
+            {t('The zip holds data.csv, a codebook and a script for each program that redraws this chart. Just the script:')}{' '}
             {(['matlab', 'r', 'spss', 'stata'] as ScriptLang[]).map((l, i) => (
               <span key={l}>{i > 0 && ' · '}<button type="button" className="underline hover:text-ink-900 disabled:opacity-50" disabled={empty} onClick={() => one(l)} data-testid={`rh-studio-script-${l}`}>{SCRIPT_NAME[l]} ({SCRIPT_FILE[l]})</button></span>
             ))}
@@ -242,19 +243,19 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
                 <thead><tr className="text-xs text-slate-600">{chart.table[0].map((h, i) => <th key={i} className="px-2 py-1 text-left font-semibold">{h}</th>)}</tr></thead>
                 <tbody className="tabular-nums">{chart.table.slice(1, 201).map((row, i) => <tr key={i} className="border-t border-slate-100">{row.map((c, j) => <td key={j} className="px-2 py-1">{c}</td>)}</tr>)}</tbody>
               </table>
-              {chart.table.length > 201 && <p className="px-2 py-1 text-xs text-slate-500">First 200 rows shown; the CSV has them all.</p>}
+              {chart.table.length > 201 && <p className="px-2 py-1 text-xs text-slate-500">{t('First 200 rows shown; the CSV has them all.')}</p>}
             </div>
           )}
         </Card>
 
         <Card className="overflow-hidden">
           <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5">
-            <h2 className="text-sm font-semibold text-ink-900">Command window</h2>
-            <span className="text-xs text-slate-500">MATLAB-style · ↑ ↓ for history</span>
+            <h2 className="text-sm font-semibold text-ink-900">{t('Command window')}</h2>
+            <span className="text-xs text-slate-500">{t('MATLAB-style · ↑ ↓ for history')}</span>
             <span className="flex-1" />
-            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => run('help')}>help</button>
-            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => run('who')}>who</button>
-            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => setLog([])}>clc</button>
+            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => run('help')}>{t('help')}</button>
+            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => run('who')}>{t('who')}</button>
+            <button type="button" className="text-xs text-slate-600 hover:underline" onClick={() => setLog([])}>{t('clc')}</button>
           </div>
           <pre ref={logRef} className="max-h-72 min-h-24 overflow-auto bg-white px-3 py-2 font-mono text-[13px] leading-relaxed whitespace-pre-wrap" data-testid="rh-studio-log" aria-live="polite">
             {log.map((l, i) => (
@@ -262,14 +263,14 @@ export function ChartStudio({ title, fields, responses, weights, initialVar, inc
             ))}
           </pre>
           <div className="flex items-center gap-2 border-t border-slate-200 px-3 py-2 font-mono text-sm">
-            <span className="text-slate-500" aria-hidden>&gt;&gt;</span>
-            <input value={cmd} onChange={(e) => setCmd(e.target.value)} onKeyDown={onKey} aria-label="Command" placeholder="e.g. bar(Q1, Q3)   ttest2(Q2, Q1)   corr(Q2, Q5)"
+            <span className="text-slate-500" aria-hidden>{t('&gt;&gt;')}</span>
+            <input value={cmd} onChange={(e) => setCmd(e.target.value)} onKeyDown={onKey} aria-label={t('Command')} placeholder={t('e.g. bar(Q1, Q3)   ttest2(Q2, Q1)   corr(Q2, Q5)')}
               className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-400" spellCheck={false} autoComplete="off" autoCapitalize="off" data-testid="rh-studio-cmd" />
-            <Button size="sm" variant="ghost" onClick={() => { run(cmd); setCmd(''); }}>Run</Button>
+            <Button size="sm" variant="ghost" onClick={() => { run(cmd); setCmd(''); }}>{t('Run')}</Button>
           </div>
         </Card>
         <details className="text-xs text-slate-600">
-          <summary className="cursor-pointer">Command reference</summary>
+          <summary className="cursor-pointer">{t('Command reference')}</summary>
           <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-50 p-3 font-mono">{HELP}</pre>
         </details>
       </div>

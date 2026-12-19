@@ -51,12 +51,12 @@ function Group({ projectId, stage, kind, label, filters, setFilters }: {
   return (
     <div className="border-b border-slate-100 py-1.5" data-testid={`facet-${kind}`}>
       <button type="button" className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-900" aria-expanded={open} onClick={() => setOpen((x) => !x)}>
-        {label} <span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
+        {t(label)} <span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="mt-1 space-y-1">
           {(data.data?.length ?? 0) > 8 && (
-            <input type="search" aria-label={`Find in ${label.toLowerCase()}`} placeholder={`Find ${label.toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)}
+            <input type="search" aria-label={t('Find in {group}', { group: t(label).toLowerCase() })} placeholder={t('Find {group}…', { group: t(label).toLowerCase() })} value={q} onChange={(e) => setQ(e.target.value)}
               className="w-full rounded border border-slate-200 px-2 py-0.5 text-xs" />
           )}
           {data.isLoading ? <Spinner className="h-4 w-4" label={t('Loading…')} /> : rows.length === 0 ? <p className="text-xs text-slate-500">{t('None recorded.')}</p> : (
@@ -76,7 +76,7 @@ function Group({ projectId, stage, kind, label, filters, setFilters }: {
             </ul>
           )}
           {!q && rows.length > 8 && (
-            <button type="button" className="text-xs text-ink-800 underline" onClick={() => setAll((x) => !x)}>{all ? 'Show fewer' : `Show all ${rows.length}`}</button>
+            <button type="button" className="text-xs text-ink-800 underline" onClick={() => setAll((x) => !x)}>{all ? t('Show fewer') : t('Show all {n}', { n: rows.length })}</button>
           )}
         </div>
       )}

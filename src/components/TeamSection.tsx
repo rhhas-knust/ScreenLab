@@ -32,7 +32,7 @@ export function TeamSection({ projectId, ownerId }: { projectId: string; ownerId
       toast(t('Co-reviewer added'));
     } catch (err) {
       const msg = friendlyError(err);
-      setError(/No ScreenLab account/i.test(msg) ? 'No ScreenLab account uses that email yet. Use “Invite a co-reviewer” above instead: the link lets them sign up and join.' : msg);
+      setError(/No ScreenLab account/i.test(msg) ? t('No ScreenLab account uses that email yet. Use “Invite a co-reviewer” above instead: the link lets them sign up and join.') : msg);
     } finally {
       setBusy(false);
     }
@@ -48,10 +48,10 @@ export function TeamSection({ projectId, ownerId }: { projectId: string; ownerId
           {team.data.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-3 py-2" data-testid="team-member">
               <span className="min-w-0 flex-1 truncate">{m.email}{m.user_id === user?.id && <span className="text-slate-500">{' '}{t('(you)')}</span>}</span>
-              <span className="text-xs text-slate-500">{ROLE[m.role]}</span>
+              <span className="text-xs text-slate-500">{t(ROLE[m.role])}</span>
               {isOwner && m.role !== 'owner' && (
                 <Button size="sm" variant="ghost" onClick={async () => {
-                  if (!window.confirm(`Remove ${m.email} from this project? Their extractions stay in the project.`)) return;
+                  if (!window.confirm(t('Remove {email} from this project? Their extractions stay in the project.', { email: m.email }))) return;
                   try { await removeMember(projectId, m.user_id); await qc.invalidateQueries({ queryKey: xk.team(projectId) }); } catch (err) { toast(friendlyError(err), { kind: 'error' }); }
                 }}>{t('Remove')}</Button>
               )}
@@ -146,8 +146,8 @@ function InvitePanel({ projectId }: { projectId: string }) {
             const st = inviteStatus(i);
             return (
               <li key={i.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate">{i.email}<span className="text-xs text-slate-500"> · {i.role} · invited {fmtDate(i.created_at, false)}</span></span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLS[st]}`}>{st === 'waiting' ? 'Waiting' : st === 'joined' ? 'Joined' : st === 'expired' ? 'Expired' : 'Withdrawn'}</span>
+                <span className="min-w-0 flex-1 truncate">{i.email}<span className="text-xs text-slate-500">{' '}{t('· {role} · invited {created_at}', { role: i.role, created_at: fmtDate(i.created_at, false) })}</span></span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLS[st]}`}>{st === 'waiting' ? t('Waiting') : st === 'joined' ? t('Joined') : st === 'expired' ? t('Expired') : t('Withdrawn')}</span>
                 {(st === 'waiting' || st === 'expired') && <Button size="sm" variant="ghost" onClick={() => void make(i.email, i.role)}>{t('New link')}</Button>}
                 {st === 'waiting' && (
                   <Button size="sm" variant="ghost" className="text-rose-700" onClick={async () => {

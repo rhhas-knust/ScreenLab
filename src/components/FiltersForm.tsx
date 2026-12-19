@@ -20,10 +20,10 @@ export function FiltersForm({
   return (
     <div className="grid gap-3 text-sm">
       <div>
-        <Label htmlFor={id('status')}>{dual ? 'Status' : 'Screening status'} {stage === 'full_text' ? '(full text)' : '(title/abstract)'}</Label>
+        <Label htmlFor={id('status')}>{dual ? t('Status') : t('Screening status')} {stage === 'full_text' ? t('(full text)') : t('(title/abstract)')}</Label>
         <Select id={id('status')} value={filters.status} onChange={(e) => setFilters({ status: e.target.value as RefFilters['status'] })}>
           <option value="all">{t('All')}</option>
-          <optgroup label={dual ? 'Your decision' : 'Decision'}>
+          <optgroup label={dual ? t('Your decision') : t('Decision')}>
             <option value="unscreened">○ {dual ? 'Not yet screened by you' : 'Unscreened'}</option>
             <option value="screened">{dual ? 'Screened by you' : 'Screened (any decision)'}</option>
             <option value="include">✓ {dual ? 'You included' : 'Included'}</option>
@@ -147,7 +147,7 @@ export function SortControl({ sort, setSort, id = 'sort', wide = false }: { sort
         {Object.entries(SORT_LABELS).map(([k, l]) => <option key={k} value={k}>{t('Sort: {label}', { label: t(l) })}</option>)}
       </Select>
       <Button size="sm" variant="ghost" className="px-2" onClick={() => setSort({ ...sort, dir: sort.dir === 'asc' ? 'desc' : 'asc' })}
-        aria-label={sort.dir === 'asc' ? 'Ascending — switch to descending' : 'Descending — switch to ascending'} title={sort.dir === 'asc' ? 'Ascending' : 'Descending'}>
+        aria-label={sort.dir === 'asc' ? t('Ascending — switch to descending') : t('Descending — switch to ascending')} title={sort.dir === 'asc' ? t('Ascending') : t('Descending')}>
         {sort.dir === 'asc' ? '↑' : '↓'}
       </Button>
     </div>

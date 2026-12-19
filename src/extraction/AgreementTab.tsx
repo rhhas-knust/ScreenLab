@@ -8,6 +8,7 @@ import {
 import { buildPilot, pilotCsv } from '../lib/extraction/pilot';
 import { downloadText, safeFileName } from '../lib/export/formats';
 import { Button, Card, EmptyState, Select, Spinner, Stat } from '../components/ui';
+import { t } from '../lib/i18n';
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '–');
 
@@ -64,15 +65,15 @@ export function AgreementTab({ kind = 'extraction', projectId, title, form, prog
   return (
     <div className="space-y-4" data-testid="agreement">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Included studies" value={progress.length} />
-        <Stat label={`Final ${M.noun}s`} value={progress.filter((p) => p.has_final).length} tone="include" />
-        <Stat label="Double-extracted" value={ag.studies} sub="both reviewers complete" />
-        <Stat label="Field agreement" value={pct(ag.agreedCells, ag.cells)} sub={`${ag.agreedCells} of ${ag.cells} answers`} />
+        <Stat label={t('Included studies')} value={progress.length} />
+        <Stat label={t('Final {noun}s', { noun: M.noun })} value={progress.filter((p) => p.has_final).length} tone="include" />
+        <Stat label={t('Double-extracted')} value={ag.studies} sub={t('both reviewers complete')} />
+        <Stat label={t('Field agreement')} value={pct(ag.agreedCells, ag.cells)} sub={t('{agreedCells} of {cells} answers', { agreedCells: ag.agreedCells, cells: ag.cells })} />
       </div>
 
       {tiers && (
         <Card className="p-4">
-          <h3 className="mb-2 text-sm font-semibold text-ink-900">{kind === 'rob' ? 'Overall risk of bias (agreed)' : 'Tiers (final extractions)'}</h3>
+          <h3 className="mb-2 text-sm font-semibold text-ink-900">{kind === 'rob' ? t('Overall risk of bias (agreed)') : t('Tiers (final extractions)')}</h3>
           <ul className="flex flex-wrap gap-4 text-sm" data-testid="tier-counts">
             {tiers.map((t) => <li key={t.name}><span className="font-semibold tabular-nums">{t.n}</span> {t.name}</li>)}
           </ul>
@@ -80,13 +81,13 @@ export function AgreementTab({ kind = 'extraction', projectId, title, form, prog
       )}
 
       <Card className="space-y-2 p-4">
-        <h3 className="text-sm font-semibold text-ink-900">Agreement between reviewers, by field</h3>
+        <h3 className="text-sm font-semibold text-ink-900">{t('Agreement between reviewers, by field')}</h3>
         {ag.studies === 0 ? (
-          <EmptyState title="Nothing to compare yet">Agreement appears once both reviewers have completed the same study.</EmptyState>
+          <EmptyState title={t('Nothing to compare yet')}>{t('Agreement appears once both reviewers have completed the same study.')}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[30rem] text-left text-sm">
-              <thead className="text-xs text-slate-500"><tr><th className="py-1">Field</th><th>Compared</th><th>Agreed</th><th>Cohen’s κ</th></tr></thead>
+              <thead className="text-xs text-slate-500"><tr><th className="py-1">{t('Field')}</th><th>{t('Compared')}</th><th>{t('Agreed')}</th><th>{t('Cohen’s κ')}</th></tr></thead>
               <tbody className="tabular-nums">
                 {ag.fields.map((x) => (
                   <tr key={x.key} className="border-t border-slate-100">
@@ -96,30 +97,30 @@ export function AgreementTab({ kind = 'extraction', projectId, title, form, prog
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-slate-500">Compares the first two completed {M.noun}s of each study, before discussion. Text answers count as agreeing when they match ignoring case and spacing. κ is shown for one-choice fields.</p>
+            <p className="mt-2 text-xs text-slate-500">{t('Compares the first two completed {noun}s of each study, before discussion. Text answers count as agreeing when they match ignoring case and spacing. κ is shown for one-choice fields.', { noun: M.noun })}</p>
           </div>
         )}
       </Card>
 
       <Card className="space-y-2 p-4">
-        <h3 className="text-sm font-semibold text-ink-900">Export</h3>
+        <h3 className="text-sm font-semibold text-ink-900">{t('Export')}</h3>
         <div className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={downloadTable} disabled={agreedOnly && agreedCount === 0} data-testid="table1-download">{kind === 'rob' ? 'Risk-of-bias table (CSV)' : 'Characteristics table (CSV)'}</Button>
-          <Button variant="secondary" onClick={downloadAll}>Every reviewer’s {M.noun} (CSV)</Button>
-          <Link to={`/p/${projectId}/pilot-report${kind === 'rob' ? '?kind=rob' : ''}`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="pilot-report-link">Pilot report</Link>
+          <Button variant="primary" onClick={downloadTable} disabled={agreedOnly && agreedCount === 0} data-testid="table1-download">{kind === 'rob' ? t('Risk-of-bias table (CSV)') : t('Characteristics table (CSV)')}</Button>
+          <Button variant="secondary" onClick={downloadAll}>{t('Every reviewer’s {noun} (CSV)', { noun: M.noun })}</Button>
+          <Link to={`/p/${projectId}/pilot-report${kind === 'rob' ? '?kind=rob' : ''}`} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-ink-900 hover:bg-slate-50" data-testid="pilot-report-link">{t('Pilot report')}</Link>
         </div>
         <label className="flex flex-wrap items-center gap-2 text-sm">
-          CSV layout:
-          <Select aria-label="CSV layout" className="h-8 w-auto py-0.5" value={layout} onChange={(e) => chooseLayout(e.target.value as 'fields' | 'studies')} data-testid="csv-layout">
+          {t('CSV layout:')}
+          <Select aria-label={t('CSV layout')} className="h-8 w-auto py-0.5" value={layout} onChange={(e) => chooseLayout(e.target.value as 'fields' | 'studies')} data-testid="csv-layout">
             <option value="fields">Fields down the side, studies across (like the PDF)</option>
             <option value="studies">One study per row (for Excel analysis, R, meta-analysis)</option>
           </Select>
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={agreedOnly} onChange={(e) => setAgreedOnly(e.target.checked)} data-testid="agreed-only" />
-          Only studies with an agreed {M.noun} ({agreedCount} of {progress.length})
+          {t('Only studies with an agreed {noun} ({count} of {total})', { noun: M.noun, count: agreedCount, total: progress.length })}
         </label>
-        <p className="text-xs text-slate-500">The table uses the final agreed {M.noun}; studies without one have empty cells. CSV files open in Excel and Google Sheets.</p>
+        <p className="text-xs text-slate-500">{t('The table uses the final agreed {noun}; studies without one have empty cells. CSV files open in Excel and Google Sheets.', { noun: M.noun })}</p>
       </Card>
     </div>
   );

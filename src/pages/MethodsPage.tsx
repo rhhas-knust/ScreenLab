@@ -9,6 +9,7 @@ import { ProsperoTab } from '../methods/ProsperoTab';
 import { MethodsDraft } from '../methods/MethodsDraft';
 import { Prisma2020Tab } from '../methods/Prisma2020Tab';
 import { ResultsTab } from '../methods/ResultsTab';
+import { t } from '../lib/i18n';
 
 const TABS = [
   { key: 'prisma', label: 'PRISMA diagram' },
@@ -34,10 +35,10 @@ export function MethodsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
       <div className="print:hidden">
-        <h1 className="text-2xl font-semibold text-ink-900">Methods</h1>
-        <p className="text-sm text-slate-600">Flow diagram, search strategy, protocol decisions, AI use, PROSPERO registration and the results pack for your write-up.</p>
+        <h1 className="text-2xl font-semibold text-ink-900">{t('Methods')}</h1>
+        <p className="text-sm text-slate-600">{t('Flow diagram, search strategy, protocol decisions, AI use, PROSPERO registration and the results pack for your write-up.')}</p>
       </div>
-      <div role="tablist" aria-label="Methods sections" className="flex flex-wrap gap-1 border-b border-slate-200 print:hidden">
+      <div role="tablist" aria-label={t('Methods sections')} className="flex flex-wrap gap-1 border-b border-slate-200 print:hidden">
         {TABS.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setParams(t.key === 'prisma' ? {} : { tab: t.key }, { replace: true })}
             className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === t.key ? 'border-lens-600 text-ink-900' : 'border-transparent text-slate-600 hover:text-ink-900')}>

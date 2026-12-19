@@ -93,7 +93,7 @@ export function ProjectsPage() {
                           <span><strong>{fmt(p.unscreened)}</strong>{' '}{t('remaining')}</span>
                           <span><strong>{pct(p.screened, pool)}</strong>{' '}{t('complete')}</span>
                         </div>
-                        <div className="mt-2 max-w-md"><ProgressBar value={p.screened} max={pool} label={`${p.title} screening progress`} /></div>
+                        <div className="mt-2 max-w-md"><ProgressBar value={p.screened} max={pool} label={t('{title} screening progress', { title: p.title })} /></div>
                         <p className="mt-2 text-xs text-slate-500">{t('Last activity {date}', { date: fmtDate(p.last_activity ?? p.created_at) })}</p>
                       </div>
                       <div className="flex shrink-0 flex-row gap-2 sm:flex-col">

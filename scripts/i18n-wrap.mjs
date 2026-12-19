@@ -16,11 +16,11 @@ import { createRequire } from 'node:module';
 // TypeScript 7 (the project's) has no JS API; use a classic TypeScript for parsing (TS_LIB to override).
 const ts = createRequire(import.meta.url)(process.env.TS_LIB ?? '/opt/node-tools/node_modules/typescript');
 
-const ATTRS = new Set(['label', 'title', 'placeholder', 'aria-label', 'hint', 'alt', 'description', 'empty', 'sub']);
+const ATTRS = new Set(['label', 'title', 'placeholder', 'aria-label', 'hint', 'alt', 'description', 'empty', 'sub', 'note', 'heading', 'subtitle', 'caption', 'tooltip', 'confirmLabel', 'help', 'emptyText', 'message']);
 const CALLS = /^(toast|setError|setErr|setMsg|setMessage|setNote|setInfo|setNotice|setWarning|confirm|alert|prompt)$/;
 const INLINE = new Set(['strong', 'em', 'b', 'i', 'a', 'Link', 'span', 'br', 'u', 'mark', 'kbd', 'code', 'sup', 'sub', 'abbr']);
 const SKIP_PARENTS = new Set(['pre', 'code', 'script', 'style', 'kbd', 'option']);
-const wordy = (s) => /[A-Za-z]{2,}/.test(s);
+const wordy = (s) => /[A-Za-z]{2,}/.test(s) && !/\n/.test(s);
 const q = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const isT = (e) => ts.isCallExpression(e) && ts.isIdentifier(e.expression) && /^t[nx]?$/.test(e.expression.text);
 
@@ -91,7 +91,12 @@ for (const file of process.argv.slice(2)) {
   const gen = (e) => {
     if (ts.isParenthesizedExpression(e)) { const g = gen(e.expression); return g && `(${g})`; }
     if ((ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e))) {
-      return wordy(e.text) && !/[{}]/.test(e.text) && e.text.trim() === e.text ? `t(${q(e.text)})` : null;
+      if (!wordy(e.text) || /[{}]/.test(e.text)) return null;
+      const core = e.text.trim();
+      if (core === e.text) return `t(${q(core)})`;
+      // keep the spacing outside the translation: ' ' + t('…')
+      const lead = e.text.match(/^\s*/)[0], trail = e.text.match(/\s*$/)[0];
+      return [lead && q(lead), `t(${q(core)})`, trail && q(trail)].filter(Boolean).join(' + ');
     }
     if (ts.isConditionalExpression(e)) {
       const a = gen(e.whenTrue), b = gen(e.whenFalse);
@@ -121,7 +126,7 @@ for (const file of process.argv.slice(2)) {
         }
         one += s.literal.text; many += s.literal.text;
       });
-      if (one.trim() !== one) return null; // leading/trailing spaces are layout, not text
+      if (one.trim() !== one || many.trim() !== many) return null; // leading/trailing spaces are layout, not text
       const varSrc = vars.length ? `, { ${vars.join(', ')} }` : '';
       if (pIdx >= 0) {
         used.add('tn');
@@ -228,6 +233,18 @@ for (const file of process.argv.slice(2)) {
         const g = gen(init.expression);
         if (g) { edits.push([init.expression.getStart(sf), init.expression.getEnd(), g]); used.add('t'); return; }
       }
+    }
+    if (ts.isCallExpression(n) && isT(n)) {
+      for (const a of n.arguments) {
+        if (!ts.isObjectLiteralExpression(a)) continue;
+        for (const p of a.properties) {
+          if (!ts.isPropertyAssignment(p)) continue;
+          const g = gen(p.initializer);
+          if (g) { edits.push([p.initializer.getStart(sf), p.initializer.getEnd(), g]); used.add('t'); }
+          else ts.forEachChild(p.initializer, (c) => visit(c, edits));
+        }
+      }
+      return;
     }
     if (ts.isCallExpression(n) && !isT(n)) {
       const name = ts.isIdentifier(n.expression) ? n.expression.text : ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : '';
