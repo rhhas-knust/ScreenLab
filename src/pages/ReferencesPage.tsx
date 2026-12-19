@@ -166,7 +166,7 @@ export function ReferencesPage() {
                       {r.duplicate_status !== 'none' && r.duplicate_status !== 'kept' && <span className="ml-1 text-xs text-amber-800">({r.duplicate_status === 'possible' ? t('possible duplicate') : r.duplicate_status})</span>}
                       {showAbstracts && (
                         <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {r.abstract ? <Highlight text={r.abstract} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : <em className="text-slate-400">{t('No abstract')}</em>}
+                          {r.abstract ? <Highlight text={r.abstract} terms={criteria} search={filters.q.split(/\s+/).filter((t) => t.length > 1)} /> : <em className="text-slate-500">{t('No abstract')}</em>}
                         </p>
                       )}
                     </td>
@@ -174,12 +174,12 @@ export function ReferencesPage() {
                     <td className="px-3 py-2 tabular-nums">{r.year}</td>
                     <td className="px-3 py-2">{r.database_source}</td>
                     <td className="px-3 py-2"><DecisionBadge decision={r.title_abstract_decision} reason={r.title_abstract_exclusion_reason} /></td>
-                    {settings?.stage2_enabled && <td className="px-3 py-2">{r.title_abstract_decision === 'include' ? <DecisionBadge decision={r.full_text_decision} reason={r.full_text_exclusion_reason} /> : <span className="text-xs text-slate-400">—</span>}</td>}
+                    {settings?.stage2_enabled && <td className="px-3 py-2">{r.title_abstract_decision === 'include' ? <DecisionBadge decision={r.full_text_decision} reason={r.full_text_exclusion_reason} /> : <span className="text-xs text-slate-500">—</span>}</td>}
                     {picoOn && <td className="px-3 py-2 text-xs whitespace-nowrap"><PicoLetters reference={r} terms={criteria} /></td>}
                     {kwOn && (
                       <td className="px-3 py-2 text-xs whitespace-nowrap" title={[inc.length ? `Inclusion: ${inc.join(', ')}` : '', exc.length ? `Exclusion: ${exc.join(', ')}` : ''].filter(Boolean).join('\n') || t('No keywords found')}>
-                        <span className={inc.length ? 'font-semibold text-emerald-800' : 'text-slate-400'}>✓{inc.length}</span>{' '}
-                        <span className={exc.length ? 'font-semibold text-rose-800' : 'text-slate-400'}>✕{exc.length}</span>
+                        <span className={inc.length ? 'font-semibold text-emerald-800' : 'text-slate-500'}>✓{inc.length}</span>{' '}
+                        <span className={exc.length ? 'font-semibold text-rose-800' : 'text-slate-500'}>✕{exc.length}</span>
                       </td>
                     )}
                     <td className="px-3 py-2 text-xs">{(r.tag_names ?? []).map((t) => `#${t}`).join(' ')}</td>

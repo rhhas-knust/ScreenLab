@@ -64,7 +64,7 @@ function EvidenceTab({ title, fields, studies }: { title: string; fields: FormFi
       </Card>
       {groups.map((g) => (
         <Card key={g.value} className="overflow-x-auto p-4">
-          <h3 className="mb-2 text-sm font-semibold text-ink-900" data-testid="evidence-group">{tn(g.studies.length, '{label}: {value} · {n} study', '{label}: {value} · {n} studies', { label: groupBy.label, value: g.value })}</h3>
+          <h2 className="mb-2 text-sm font-semibold text-ink-900" data-testid="evidence-group">{tn(g.studies.length, '{label}: {value} · {n} study', '{label}: {value} · {n} studies', { label: groupBy.label, value: g.value })}</h2>
           <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
             <thead className="text-xs text-slate-500">
               <tr><th className="border-b border-slate-200 py-1 pr-2">{t('Study')}</th>{columns.map((c) => <th key={c.key} className="border-b border-slate-200 py-1 pr-2">{c.label}</th>)}</tr>
@@ -72,7 +72,7 @@ function EvidenceTab({ title, fields, studies }: { title: string; fields: FormFi
             <tbody>
               {g.studies.map((s) => (
                 <tr key={s.seq} className="border-b border-slate-100 align-top">
-                  <td className="py-1.5 pr-2 whitespace-nowrap">{s.label} <span className="text-slate-400">#{s.seq}</span></td>
+                  <td className="py-1.5 pr-2 whitespace-nowrap">{s.label} <span className="text-slate-500">#{s.seq}</span></td>
                   {columns.map((c) => {
                     const v = c.key === '__rob' ? s.rob : s.data[c.key];
                     return <td key={c.key} className="py-1.5 pr-2">{Array.isArray(v) ? v.join('; ') : v}</td>;

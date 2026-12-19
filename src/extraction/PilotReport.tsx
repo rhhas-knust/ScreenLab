@@ -161,8 +161,8 @@ export function PilotReport() {
                   <tbody>{s.rows.map((r) => (
                     <tr key={r.key} className={cx('break-inside-avoid', r.differ && 'bg-amber-50')}>
                       <td className={cx(td, 'font-medium')}>{r.label}{r.differ && <span className="ml-1 text-xs font-semibold text-amber-800">{t('differs')}</span>}</td>
-                      {r.values.map((v, i) => <td key={i} className={td}>{v || <span className="text-slate-400">{t('blank')}</span>}</td>)}
-                      <td className={td}>{r.final || <span className="text-slate-400">{s.final ? t('blank') : t('not yet agreed')}</span>}</td>
+                      {r.values.map((v, i) => <td key={i} className={td}>{v || <span className="text-slate-500">{t('blank')}</span>}</td>)}
+                      <td className={td}>{r.final || <span className="text-slate-500">{s.final ? t('blank') : t('not yet agreed')}</span>}</td>
                     </tr>
                   ))}</tbody>
                 </table>

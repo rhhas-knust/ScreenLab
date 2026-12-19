@@ -309,7 +309,7 @@ function ResponseReader({ responses, fields, num, position, onMove, onDelete }: 
             const v = r.answers[f.id];
             return (
               <div key={f.id} className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-                <dt className="text-sm text-slate-600"><span className="text-slate-400">Q{i + 1}.</span> {f.label}</dt>
+                <dt className="text-sm text-slate-600"><span className="text-slate-500">Q{i + 1}.</span> {f.label}</dt>
                 <dd className="text-sm break-words whitespace-pre-wrap text-slate-900">
                   {isFileAnswer(v) ? <FileLink path={v as unknown as { file: string }} name={answerText(v)} /> : answerText(v) || <span className="text-slate-300">{t('No answer')}</span>}
                 </dd>

@@ -69,7 +69,7 @@ export function ConnectPanel({ project }: { project: RhProject }) {
             <thead><tr className="text-xs text-slate-600"><th className="py-1 text-left">{t('Key')}</th><th className="py-1 text-left">{t('Created')}</th><th className="py-1 text-left">{t('Last used')}</th><th /></tr></thead>
             <tbody>
               {(keys.data ?? []).map((k) => (
-                <tr key={k.id} className={cx('border-t border-slate-100', k.revoked_at && 'text-slate-400 line-through')}>
+                <tr key={k.id} className={cx('border-t border-slate-100', k.revoked_at && 'text-slate-500 line-through')}>
                   <td className="py-1.5"><span className="font-medium">{k.name}</span> <span className="font-mono text-xs text-slate-500">{k.prefix}…</span></td>
                   <td className="py-1.5 whitespace-nowrap">{fmtDate(k.created_at, false)}</td>
                   <td className="py-1.5 whitespace-nowrap">{k.last_used_at ? fmtDate(k.last_used_at) : t('never')}</td>

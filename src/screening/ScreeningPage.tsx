@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../lib/a11y/useFocusTrap';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -117,6 +118,7 @@ export function ScreeningPage() {
   const [reasonOpen, setReasonOpen] = useState(false);
   const [pendingChange, setPendingChange] = useState<PendingChange | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const listDrawerRef = useFocusTrap<HTMLDivElement>(listOpen, () => setListOpen(false));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [browseOpen, setBrowseOpen] = useState(false);
   const [criteriaOpen, setCriteriaOpen] = useState(false);
@@ -773,9 +775,9 @@ export function ScreeningPage() {
       {/* LEFT: search, filters, list */}
       {isXl && <aside className="w-80 shrink-0 border-r border-slate-200 bg-white" aria-label={t('Article list')}>{listPanel}</aside>}
       {!isXl && listOpen && (
-        <div className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-label={t('Article list')}>
+        <div ref={listDrawerRef} className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-modal="true" aria-label={t('Article list')}>
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setListOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[min(24rem,90vw)] flex-col bg-white shadow-xl">
+          <div className="absolute inset-y-0 start-0 flex w-[min(24rem,90vw)] flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
               <span className="font-semibold text-ink-900">{t('Articles')}</span>
               <Button size="sm" variant="ghost" onClick={() => setListOpen(false)} aria-label={t('Close article list')}>✕</Button>

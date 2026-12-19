@@ -51,7 +51,7 @@ function Group({ projectId, stage, kind, label, filters, setFilters }: {
   return (
     <div className="border-b border-slate-100 py-1.5" data-testid={`facet-${kind}`}>
       <button type="button" className="flex w-full items-center justify-between text-left text-xs font-semibold text-ink-900" aria-expanded={open} onClick={() => setOpen((x) => !x)}>
-        {t(label)} <span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
+        {t(label)} <span aria-hidden="true" className="text-slate-500">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="mt-1 space-y-1">

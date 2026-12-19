@@ -172,7 +172,7 @@ export function ImportTab({ kind = 'extraction', projectId, form, progress }: {
               <tbody>
                 {table.headers.map((h, i) => (
                   <tr key={i} className="border-t border-slate-100">
-                    <td className="px-3 py-1.5 font-medium text-ink-900">{h || <span className="text-slate-400">{t('(no heading)')}</span>}</td>
+                    <td className="px-3 py-1.5 font-medium text-ink-900">{h || <span className="text-slate-500">{t('(no heading)')}</span>}</td>
                     <td className="max-w-56 truncate px-3 py-1.5 text-slate-600" title={table.records.find((r) => r[i])?.[i]}>{table.records.find((r) => r[i])?.[i] ?? ''}</td>
                     <td className="px-3 py-1.5">
                       <Select aria-label={t('Import “{h}” as', { h })} className="py-1 text-xs" value={roleValue(roles[i] ?? { kind: 'ignore' })} data-testid={`import-map-${i}`}

@@ -47,7 +47,7 @@ export function PicoCheck({ reference, terms, projectId }: { reference: Pick<Ref
       <ul className="space-y-1">
         {results.map((r) => (
           <li key={r.key} className="flex gap-2" data-pico={r.key} data-found={r.found.length > 0}>
-            <span className={cx('w-5 shrink-0 text-center font-bold', r.found.length ? 'text-emerald-800' : 'text-slate-400')} aria-hidden="true">
+            <span className={cx('w-5 shrink-0 text-center font-bold', r.found.length ? 'text-emerald-800' : 'text-slate-500')} aria-hidden="true">
               {r.found.length ? '✓' : '–'}
             </span>
             <span className="min-w-0">

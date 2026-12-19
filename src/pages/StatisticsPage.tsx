@@ -92,20 +92,20 @@ export function StatisticsPage() {
               <FlowBox label={t('Records identified from databases (imported)')} value={imported} />
               <FlowBox label={t('Additional records from other sources')} value={other} note={t('manual count')} />
             </div>
-            <div className="text-center text-slate-400" aria-hidden="true">↓</div>
+            <div className="text-center text-slate-500" aria-hidden="true">↓</div>
             <FlowBox label={t('Duplicate records removed')} value={s.duplicates_removed} />
-            <div className="text-center text-slate-400" aria-hidden="true">↓</div>
+            <div className="text-center text-slate-500" aria-hidden="true">↓</div>
             <FlowBox label={t('Records screened (title/abstract)')} value={s.ta_screened} note={t('{after_dedup} after de-duplication; {ta_unscreened} not yet screened', { after_dedup: fmt(s.after_dedup), ta_unscreened: fmt(s.ta_unscreened) })} />
             <FlowBox label={t('Records excluded at title/abstract')} value={s.ta_exclude} note={s.ta_maybe ? t('{ta_maybe} marked Maybe (unresolved)', { ta_maybe: fmt(s.ta_maybe) }) : undefined} />
             {stage2 && (
               <>
-                <div className="text-center text-slate-400" aria-hidden="true">↓</div>
+                <div className="text-center text-slate-500" aria-hidden="true">↓</div>
                 <FlowBox label={t('Full texts sought')} value={s.ft_pool} note={t('{ft_not_available} with full text not yet available', { ft_not_available: fmt(s.ft_not_available) })} />
                 <FlowBox label={t('Full texts assessed for eligibility')} value={s.ft_screened} note={t('{ft_unscreened} awaiting assessment', { ft_unscreened: fmt(s.ft_unscreened) })} />
                 <FlowBox label={t('Full texts excluded')} value={s.ft_exclude} />
               </>
             )}
-            <div className="text-center text-slate-400" aria-hidden="true">↓</div>
+            <div className="text-center text-slate-500" aria-hidden="true">↓</div>
             <FlowBox label={t('Studies included')} value={included} />
           </div>
         </Card>

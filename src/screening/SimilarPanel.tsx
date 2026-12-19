@@ -13,7 +13,7 @@ export function SimilarPanel({ referenceId, stage, onOpen }: { referenceId: stri
   return (
     <div className="space-y-1 text-sm" data-testid="similar-panel">
       <button type="button" className="flex w-full items-center justify-between font-semibold text-ink-900" aria-expanded={open} onClick={() => setOpen((x) => !x)} data-testid="similar-toggle">
-        {t('Similar records')}{' '}<span aria-hidden="true" className="text-slate-400">{open ? '▴' : '▾'}</span>
+        {t('Similar records')}{' '}<span aria-hidden="true" className="text-slate-500">{open ? '▴' : '▾'}</span>
       </button>
       {open && (q.isLoading ? <Spinner className="h-4 w-4" label={t('Finding similar records…')} /> : !q.data?.length ? (
         <p className="text-xs text-slate-500">{t('No similar records in this project.')}</p>

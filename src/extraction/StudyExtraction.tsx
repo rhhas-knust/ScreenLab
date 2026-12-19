@@ -27,7 +27,7 @@ function PaperPanel({ referenceId }: { referenceId: string }) {
   return (
     <Card className="space-y-2 p-4" as="article">
       <div className="text-xs font-medium text-slate-500">#{r.seq} · {studyLabel(r.authors, r.year)}</div>
-      <h2 className="font-semibold text-ink-900" data-testid="extraction-title">{r.title}</h2>
+      <h1 className="font-semibold text-ink-900" data-testid="extraction-title">{r.title}</h1>
       <p className="text-sm text-slate-600">{r.authors}</p>
       <p className="text-sm text-slate-600">{[r.journal, r.year].filter(Boolean).join(', ')}</p>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -72,7 +72,7 @@ function Finalise({ kind, projectId, referenceId, form, sources, existing, names
   return (
     <Card className="space-y-3 p-4">
       <div data-testid={`${testPrefix}finalise`}>
-        <h3 className="font-semibold text-ink-900">{b ? t('Compare and agree the final {noun}', { noun: MODULES[kind].noun }) : t('Final {noun}', { noun: MODULES[kind].noun })}</h3>
+        <h2 className="font-semibold text-ink-900">{b ? t('Compare and agree the final {noun}', { noun: MODULES[kind].noun }) : t('Final {noun}', { noun: MODULES[kind].noun })}</h2>
         <p className="text-sm text-slate-600">
           {b ? conflicts.length ? tn(conflicts.length, '{n} field differ between {reviewer_id} and {reviewer_id2}. Agreed values are filled in; discuss the rest and choose.', '{n} fields differ between {reviewer_id} and {reviewer_id2}. Agreed values are filled in; discuss the rest and choose.', { n: conflicts.length, reviewer_id: names(a.reviewer_id), reviewer_id2: names(b.reviewer_id) }) : t('Both {noun}s agree on every field.', { noun: MODULES[kind].noun }) : t('Only one completed {noun} so far. You can finalise from it, or wait for your co-reviewer.', { noun: MODULES[kind].noun })}
         </p>
@@ -89,12 +89,12 @@ function Finalise({ kind, projectId, referenceId, form, sources, existing, names
                 <tr key={fl.key} className={cx('border-t border-slate-100 align-top', differ && 'bg-amber-50')} data-testid={differ ? 'conflict-row' : undefined}>
                   <td className="py-2 pr-2 font-medium text-ink-900">{fl.label}{differ && <span className="ml-1 text-xs font-semibold text-amber-800">{t('differs')}</span>}</td>
                   <td className="py-2 pr-2">
-                    <div className="whitespace-pre-line">{display(a.data[fl.key]) || <span className="text-slate-400">{t('blank')}</span>}</div>
+                    <div className="whitespace-pre-line">{display(a.data[fl.key]) || <span className="text-slate-500">{t('blank')}</span>}</div>
                     {differ && <Button size="sm" variant="ghost" onClick={() => set(fl.key, a.data[fl.key] ?? '')}>{t('Use this')}</Button>}
                   </td>
                   {b && (
                     <td className="py-2 pr-2">
-                      <div className="whitespace-pre-line">{display(b.data[fl.key]) || <span className="text-slate-400">{t('blank')}</span>}</div>
+                      <div className="whitespace-pre-line">{display(b.data[fl.key]) || <span className="text-slate-500">{t('blank')}</span>}</div>
                       {differ && <Button size="sm" variant="ghost" onClick={() => set(fl.key, b.data[fl.key] ?? '')}>{t('Use this')}</Button>}
                     </td>
                   )}
@@ -193,7 +193,7 @@ export function StudyExtraction({ kind = 'extraction', embedded = false }: { kin
   const formCard = (
     <Card className="space-y-4 p-4">
       <div className="flex items-center gap-2" data-testid={embedded ? `${kind}-form` : 'extraction-form'}>
-        <h3 className="flex-1 font-semibold text-ink-900">{embedded ? t('{title}: your {noun}', { title: M.title, noun: M.noun }) : t('Your {noun}', { noun: M.noun })}</h3>
+        <h2 className="flex-1 font-semibold text-ink-900">{embedded ? t('{title}: your {noun}', { title: M.title, noun: M.noun }) : t('Your {noun}', { noun: M.noun })}</h2>
         <span className={cx('rounded-full px-2 py-0.5 text-xs font-medium', iAmComplete ? 'bg-emerald-50 text-emerald-800' : mine ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600')} data-testid={embedded ? `${kind}-status` : 'my-status'}>
           {iAmComplete ? t('Complete') : mine ? t('Draft') : t('Not started')}
         </span>

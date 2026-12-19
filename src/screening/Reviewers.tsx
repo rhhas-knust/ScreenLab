@@ -9,7 +9,7 @@ import { t } from '../lib/i18n';
 
 // One colour per co-reviewer (by position in the team), so a partner's papers
 // are easy to spot in the list. The signed-in user is always dark.
-const COLOURS = ['bg-sky-600', 'bg-amber-600', 'bg-fuchsia-600', 'bg-emerald-600', 'bg-rose-600', 'bg-indigo-500'];
+const COLOURS = ['bg-sky-700', 'bg-amber-700', 'bg-fuchsia-700', 'bg-emerald-700', 'bg-rose-700', 'bg-indigo-600'];
 
 export function nameOf(email: string | undefined): string {
   return (email ?? 'Former member').split('@')[0];

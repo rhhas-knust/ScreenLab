@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../lib/a11y/useFocusTrap';
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router';
 import { supabase } from '../lib/supabase';
@@ -92,6 +93,7 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
   const [menu, setMenu] = useState(false);
   const lang = useLang();
   const [drawer, setDrawer] = useState(false);
+  const drawerRef = useFocusTrap<HTMLDivElement>(drawer, () => setDrawer(false));
   // The sidebar folds to icons on request, and by default on the screening page where the paper needs the room.
   const [pref, setPref] = useState<'open' | 'closed' | null>(() => { try { return localStorage.getItem(COLLAPSE_KEY) as 'open' | 'closed' | null; } catch { return null; } });
   const collapsed = pref ? pref === 'closed' : fullHeight;
@@ -209,7 +211,7 @@ export function AppShell({ children, fullHeight = false }: { children: ReactNode
       </div>
 
       {projectId && drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('Project menu')}>
+        <div ref={drawerRef} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('Project menu')}>
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 start-0 flex w-[min(18rem,85vw)] flex-col overflow-y-auto bg-slate-50 p-3 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
